@@ -1,41 +1,72 @@
 # First Light — Elemental Energy RPG
 
-A browser-playable 3D prototype for the Elemental Energy Action RPG.
+A stylized, browser-playable 3D action-RPG prototype based on the supplied **Elemental Energy Magic System Master Design Document**, **MVP Description**, **Energy Codex** and **Rune Codex**.
 
-## Run the game
+## Run it
 
-Open `index.html` through a local web server or visit the GitHub Pages site. The game loads Three.js 0.187.0 from jsDelivr using an ES module import map. An internet connection is required for that CDN dependency.
-
-For local testing with Python installed, open a terminal in this folder and run:
+The game uses Three.js 0.187.0 as an ES module from jsDelivr. Run it through a local web server (not by double-clicking the HTML file):
 
 ```bash
 python -m http.server 8000
 ```
 
-Then open `http://localhost:8000`.
+Then open `http://localhost:8000` in Chrome, Edge or Opera. You need an internet connection for the Three.js CDN and a browser with WebGL / hardware acceleration enabled. If the CDN or WebGL is unavailable, the character creator, journals and local data interface still load in fallback mode, but 3D movement and combat are unavailable until rendering works.
 
 ## Controls
 
-- WASD / arrow keys: move
-- J: class action
-- Q: cast the equipped spell
-- E: interact
-- F: open the Spellforge
-- R: toggle Battle Aura
-- Shift: dash
-- Drag the 3D canvas: orbit camera
-- Mouse wheel: zoom
+- `W A S D` / arrow keys — move
+- `J` — weapon action (Sword, Bow or Staff)
+- `Q` — cast your equipped creation spell
+- `E` — speak to nearby NPCs, investigate secrets and read Archive memories
+- `F` — open the Spellforge
+- `R` — toggle the selected Battle Aura (Vigor, Edge or Burst)
+- `Shift` — dash
+- Drag the 3D scene — orbit the camera; mouse wheel — zoom
 
-## Character creation
+Use the top bar for Character, Slots, Journal, Codex and Armory. Speak to **Ilyra Voss** at the Crossroads to begin the main story. The main route is: accept the first lesson → inscribe a Tier 1 spell → defeat three creatures → defeat the Cinder Matron in Ashen Ruins → enter the Hollow Archive → read its three memory plinths → face the Hollow Warden.
 
-The creator lists all five races and their documented sub-races / lineages, all ten main classes, all ten specialization paths per class, five MVP talents and five elemental forms. Specializations remain locked until Awakened (Category 2). Eligibility indicators use the design document's race proficiency thresholds; Holy Elves cannot choose Warlock paths.
+## World and story content
 
-The appearance catalogue contains 50 distinct hairstyles: 20 shared styles and six race-exclusive styles per race. The menu shows all 50; only the current race's six exclusive styles are selectable. Hair colours, face options, scars, height ranges and skin-colour wheel limits vary by race. The skin wheel clamps hue, saturation and lightness to the selected race's palette.
+The Atlas contains nine separate, populated destination maps:
 
-Race benefits, trade-offs, stat multipliers, node ceilings, points per level and branch proficiencies are shown in the creator. Cosmetic choices do not add undocumented combat bonuses.
+- **Settlements:** The Crossroads, Emberwatch, Mirehaven, Skyreach and Deepforge.
+- **Frontier regions:** Ashen Ruins, Mirewood and Windcliff.
+- **Dungeon:** The Hollow Archive.
 
-## Prototype scope and limitations
+These are distinct map instances connected through the World Atlas, not one seamless open-world terrain. Each map is procedurally built with a different palette, landmarks, roads, buildings or natural features, NPCs and enemy encounters.
 
-This is an early playable slice, not the complete game described by the Master Design Document. The expanded races and classes are available in the creator, and their documented starting modifiers and specialization access are displayed. Many later game systems (full race quests/ascensions, complete talent-node trees, all specialization kits, weapon arts, full rune grammar and higher-tier spell systems) still need implementation and balancing. The initial MVP scope in the design document is Common Human with Warrior, Mage or Spellblade.
+Named NPCs have individual dialogue, roles, lore and quest hooks. Combat-capable trainers and guards can offer sparring encounters that reuse their distinct telegraphed styles (including riposte, storm-dive, shield-crush, rift-blink and wind-feint). Non-combat NPCs have story, merchant, healing or quest-giving roles rather than being forced into combat.
 
-Three.js rendering requires a compatible browser with WebGL / hardware acceleration and a connection to jsDelivr. If the library cannot load, character creation remains available in a fallback mode, but the 3D scene and combat cannot run until the renderer loads.
+The journal contains the six-step main-story chain, side requests and three hidden investigations. The cities unlock as their associated frontier tasks are completed. Four timed events rotate in sequence during active play: **Rift Surge** (Ashen Ruins), **Bloomtide** (Mirewood), **Storm Hunt** (Windcliff) and **Deep Echo** (Deepforge). A new event begins every **10 minutes of active in-game play** and its encounter window lasts **3 minutes**. The event banner shows the next interval or the active event and remaining time.
+
+## Character creation and progression
+
+The creator lists the five documented races (Human, Elf, Dwarf, Demon and Dragon), their implemented sub-races / lineages, racial modifiers and proficiencies, all ten main classes and the ten named specialization paths per class. The specialization paths are previewed and remain locked until Awakened (Category 2), matching the design document. Cosmetic customization includes gender presentation, height within the selected race's range, face, scars, 50 hairstyles, race-specific hair colours and a skin-colour wheel constrained by the selected race's palette.
+
+The MVP talent selection uses the five documented talents and a 100-point creation budget. The prototype displays racial talent scaling, benefits, trade-offs and proficiency thresholds. The expanded race and class roster is represented in the creator, but the supplied design document explicitly says the **100 specialization kits still need to be written**. Their names and access checks are present; every specialization is not yet a complete playable class kit.
+
+## Magic and Codex
+
+The project includes the complete supplied reference data files:
+
+- `rune-codex.json` — **504 runes in 22 families**, **500 Creation recipes** (20 Tier 1, 200 Tier 2, 280 Tier 3) and **25 fixed Destruction spells**.
+- `rune-codex.html` — the standalone Rune Codex reference.
+- `energy-codex.html` — the Energy Codex reference and tier decoder.
+
+The in-game Codex searches the full 504-rune list by name, family, meaning or rule and exposes the energy formulas. The Spellforge uses the 500 Creation recipes, with current level-based access to Tier 1–3 recipes. It displays each recipe's rune sequence, mana, cast time, multiplier and five-part power profile. The five energy forms and their 25 Tier 2 elements are included. Tier 3+ affinity blending follows the reference's 60% primary / 40% influence framing.
+
+The reference formula is `Mana = e^c × N`, where `c = (tier² + 3 × tier − 4) / 2`; the base cast time is `0.3 × 2.5^(tier−1)`, modified by `N` and Control. The spell budget is divided across Potency, Reach, Velocity, Duration and Cunning. The live prototype uses recipe mana and cast-time values, but converts the five-part budget into simplified combat damage and implements selected projectile shapes / behaviours. **It does not yet execute every rune modifier, trigger, conflict edge case or sealed Destruction spell exactly as the full design specifies.** The Codex remains the full reference for those not-yet-playable rules.
+
+## Other combat systems
+
+The current slice includes Sword, Bow and Staff actions; Vigor, Edge and Burst auras; starter Support effects (Fortify, Empower, Haste, Ward, Shield, Focus, Clarity and Veil); Biological healing; and the entry Hex curse. It also includes gear grades, stored spells, enchantment and gear-reservoir concepts. Several gameplay numbers (such as some cooldowns, costs, damage tuning and rewards) are prototype balancing values, not final source-document constants.
+
+The supplied design specifies **10 weapon families, 6 ranks and 180 Weapon Arts**. It also explicitly says the 180 Arts still need to be written. This build therefore implements only Sword, Bow and Staff as a limited playable subset; it does not claim to contain all 180 Arts. Higher-tier ascension, all race quests, all specialization kits, full curse and support crafting, and the complete Tier 4–6 spell engine remain future implementation work.
+
+## Saves
+
+There are **five local character slots**. Each slot autosaves every **25 seconds** and again before page unload. Switching slots saves the current character first. Saves live in that browser's `localStorage` on that device; they are not cloud-synced and can be lost if the browser's site data is cleared.
+
+## Implementation notes
+
+The world, characters, enemies, buildings, landmarks, spell projectiles, telegraph rings and impact particles are generated as stylized low-poly geometry. Idle, movement, enemy telegraph, attack, floating-object and spell-effect animations are procedural. This is a playable prototype and visual foundation, not a finished AAA world with imported skeletal character rigs, voice acting, multiplayer or a seamless continent.
