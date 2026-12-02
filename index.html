@@ -21,7 +21,7 @@
   <div id="app">
     <header class="topbar">
       <a class="brand" href="#" aria-label="First Light home"><span class="brand-mark">✧</span><span><b>FIRST LIGHT</b><small>AN ELEMENTAL ENERGY RPG</small></span></a>
-      <div class="top-actions"><span id="save-state">LOCAL SAVE</span><button id="help-btn" class="icon-btn" title="Controls">?</button><button id="reset-btn" class="icon-btn" title="New character">↻</button></div>
+      <div class="top-actions"><span id="save-state">LOCAL SAVE</span><button id="customize-btn" class="world-chip top-customize" type="button">CHARACTER</button><button id="help-btn" class="icon-btn" title="Controls">?</button><button id="reset-btn" class="icon-btn" title="New character">↻</button></div>
     </header>
 
     <main class="game-layout">
@@ -70,18 +70,18 @@
       <div class="creator-content">
         <form id="creator-form" class="creator-form">
           <div class="form-scroll">
-            <section class="creator-section"><div class="section-title"><span>01</span><div><h2>Identity</h2><p>Give your character a name and choose a lineage.</p></div></div>
+            <section class="creator-section" id="identity-section"><div class="section-title"><span>01</span><div><h2>Identity & lineage</h2><p>Choose a race and one of its documented bloodlines or sub-races.</p></div></div>
               <label class="field"><span>CHARACTER NAME</span><input id="create-name" maxlength="20" value="Wayfarer" autocomplete="off"></label>
               <div class="field-row"><label class="field"><span>RACE</span><select id="race-select"></select></label><label class="field"><span>SUB-RACE / BLOODLINE</span><select id="subrace-select"></select></label></div>
               <div class="race-note" id="race-note">Common Human · balanced starting profile.</div>
+              <div class="race-modifier-panel"><div class="modifier-panel-head"><b>LINEAGE MODIFIERS</b><span id="race-node-label">200 NODE CEILING</span></div><div id="race-modifiers" class="race-modifiers"></div><div class="proficiency-grid" id="race-proficiencies"></div><div id="racial-talent-scaling" class="racial-talent-scaling"></div></div>
             </section>
-            <section class="creator-section"><div class="section-title"><span>02</span><div><h2>Appearance</h2><p>Cosmetic options only; these do not alter race statistics.</p></div></div>
-              <div class="field-row"><label class="field"><span>GENDER PRESENTATION</span><select id="gender-select"><option value="Masculine">Masculine</option><option value="Feminine">Feminine</option><option value="Androgynous">Androgynous</option></select></label><label class="field"><span>HEIGHT</span><div class="slider-line"><input id="height-select" type="range" min="0.88" max="1.12" step="0.02" value="1"><b id="height-value">Average</b></div></label></div>
-              <div class="field-row"><label class="field"><span>FACE SHAPE</span><select id="face-select"><option value="Oval">Oval</option><option value="Angular">Angular</option><option value="Round">Round</option><option value="Long">Long</option></select></label><label class="field"><span>HAIRSTYLE</span><select id="hair-select"><option>Short curls</option><option>Afro</option><option>Braids</option><option>Locs</option><option>Long waves</option><option>Undercut</option><option>Top knot</option><option>Bald</option></select></label></div>
-              <div class="field-row"><label class="field"><span>SCARS</span><select id="scar-select"><option value="None">None</option><option value="Brow scar">Brow scar</option><option value="Cheek scar">Cheek scar</option><option value="Twin scars">Twin scars</option></select></label><label class="field"><span>HAIR COLOUR</span><select id="hair-colour"><option value="#211914">Dark brown</option><option value="#111111">Black</option><option value="#74503a">Chestnut</option><option value="#b9a078">Blond</option><option value="#9a9a9a">Silver</option><option value="#8b453d">Auburn</option></select></label></div>
-              <div class="field"><span>SKIN TONE</span><div class="swatches" id="skin-swatches">
-                <button type="button" class="swatch active" data-skin="#f1c9a5" style="--swatch:#f1c9a5" aria-label="Skin tone 1"></button><button type="button" class="swatch" data-skin="#dca77e" style="--swatch:#dca77e" aria-label="Skin tone 2"></button><button type="button" class="swatch" data-skin="#b97852" style="--swatch:#b97852" aria-label="Skin tone 3"></button><button type="button" class="swatch" data-skin="#8c553d" style="--swatch:#8c553d" aria-label="Skin tone 4"></button><button type="button" class="swatch" data-skin="#633b2e" style="--swatch:#633b2e" aria-label="Skin tone 5"></button><button type="button" class="swatch" data-skin="#ead7bb" style="--swatch:#ead7bb" aria-label="Skin tone 6"></button><button type="button" class="swatch" data-skin="#c6b39a" style="--swatch:#c6b39a" aria-label="Skin tone 7"></button><button type="button" class="swatch" data-skin="#946f59" style="--swatch:#946f59" aria-label="Skin tone 8"></button>
-              </div></div>
+            <section class="creator-section"><div class="section-title"><span>02</span><div><h2>Appearance</h2><p>Race-aware appearance settings. Cosmetic selections do not change your documented combat stats.</p></div></div>
+              <div class="field-row"><label class="field"><span>GENDER PRESENTATION</span><select id="gender-select"><option value="Masculine">Masculine</option><option value="Feminine">Feminine</option><option value="Androgynous">Androgynous</option></select></label><label class="field"><span>HEIGHT · LINEAGE RANGE</span><div class="slider-line"><input id="height-select" type="range" min="0.75" max="1.18" step="0.01" value="1"><b id="height-value">Average</b></div></label></div>
+              <div class="field-row"><label class="field"><span>FACE / LINEAGE SHAPE</span><select id="face-select"></select></label><label class="field"><span>HAIRSTYLE · 50 DESIGNS</span><select id="hair-select"></select></label></div>
+              <div class="field-row"><label class="field"><span>SCAR / MARK</span><select id="scar-select"></select></label><label class="field"><span>HAIR COLOUR · RACE PALETTE</span><select id="hair-colour"></select></label></div>
+              <div class="skin-editor"><div class="skin-editor-head"><div><b>SKIN / SCALE COLOUR</b><small id="skin-palette-label">Human natural tones</small></div><span id="skin-hex">#B97852</span></div><div class="skin-editor-body"><div class="skin-wheel-wrap"><canvas id="skin-wheel" width="180" height="180" aria-label="Race-restricted skin colour wheel"></canvas><small>Drag or click the wheel</small></div><div class="skin-controls"><div class="skin-preview-large" id="skin-preview-large"></div><label class="field"><span>LIGHTNESS</span><input id="skin-lightness" type="range" min="18" max="84" step="1" value="48"></label><div class="swatches" id="skin-swatches" aria-label="Suggested skin colours"></div><small class="skin-rule" id="skin-rule">The wheel is restricted to this race's palette.</small></div></div></div>
+              <div class="appearance-note" id="appearance-note"></div>
             </section>
             <section class="creator-section"><div class="section-title"><span>03</span><div><h2>Discipline</h2><p>Choose your main class. The expanded design contains ten.</p></div></div>
               <label class="field"><span>MAIN CLASS</span><select id="class-select"></select></label>
@@ -94,6 +94,7 @@
               <div class="talent-list" id="talent-list"></div>
               <div class="rank-preview"><span>HIGHEST TALENT RANK</span><b id="rank-preview">Unranked</b></div>
               <label class="field"><span>MAIN ELEMENTAL AFFINITY</span><select id="affinity-select"><option>Thermal</option><option>Kinetic</option><option>Electromagnetic</option><option>Gravitational</option><option>Chemical</option></select></label>
+              <div class="affinity-panel" id="affinity-panel"><div class="affinity-panel-head"><span id="affinity-symbol">✦</span><div><b id="affinity-title">THERMAL · POTENCY</b><small id="affinity-summary">Heat and cold · flexible form</small></div><i id="affinity-orb"></i></div><div id="affinity-elements" class="affinity-elements"></div><p id="affinity-rules" class="affinity-rules"></p></div>
             </section>
           </div>
           <div class="creator-footer"><div class="creator-footnote">Race roster and class list follow your Master Design Document. Some advanced systems remain prototype-stage.</div><button class="btn primary create-submit" type="submit">ENTER THE WORLD <span>→</span></button></div>
