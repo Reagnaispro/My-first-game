@@ -21,7 +21,7 @@
   <div id="app">
     <header class="topbar">
       <a class="brand" href="#" aria-label="First Light home"><span class="brand-mark">✧</span><span><b>FIRST LIGHT</b><small>AN ELEMENTAL ENERGY RPG</small></span></a>
-      <div class="top-actions"><span id="save-state">LOCAL SAVE</span><button id="customize-btn" class="world-chip top-customize" type="button">CHARACTER</button><button id="help-btn" class="icon-btn" title="Controls">?</button><button id="reset-btn" class="icon-btn" title="New character">↻</button></div>
+      <div class="top-actions"><span id="save-state">LOCAL SAVE</span><button id="customize-btn" class="world-chip top-customize" type="button">CHARACTER</button><button id="slots-btn" class="world-chip" type="button">SLOTS</button><button id="quests-btn" class="world-chip" type="button">JOURNAL</button><button id="codex-btn" class="world-chip" type="button">CODEX</button><button id="armory-btn" class="world-chip" type="button">ARMORY</button><button id="help-btn" class="icon-btn" title="Controls">?</button><button id="reset-btn" class="icon-btn" title="New character">↻</button></div>
     </header>
 
     <main class="game-layout">
@@ -30,7 +30,7 @@
           <div id="world-canvas" aria-label="3D game world"></div>
           <div class="scene-vignette"></div>
           <div class="scene-topline"><div class="zone-label"><i></i><span id="zone-name">THE CROSSROADS</span><small id="zone-subtitle">A quiet place between wild energies</small></div><div class="world-actions"><button class="world-chip" id="zones-btn">WORLD MAP</button><button class="world-chip" id="forge-btn">SPELLFORGE</button></div></div>
-          <div class="toast" id="toast"></div>
+          <div class="toast" id="toast"></div><div class="event-banner" id="event-banner">WORLD EVENT</div>
           <div class="interact-hint" id="interact-hint">WASD to move · drag to orbit the camera</div>
           <div class="world-bottom"><span>✦ <b id="world-loc">THE CROSSROADS</b></span><span id="world-target">Explore the hub</span></div>
         </div>
@@ -50,7 +50,7 @@
           <div class="panel-heading"><span>ADVENTURER LOADOUT</span><span class="muted" id="tier-label">TIER 1</span></div>
           <div class="loadout-row"><div class="spell-icon thermal">✦</div><div class="loadout-info"><b id="spell-name">Flame Bolt</b><small id="spell-desc">A focused burst of thermal energy</small></div><kbd>Q</kbd></div>
           <div class="loadout-row"><div class="spell-icon discipline">✧</div><div class="loadout-info"><b id="technique-name">Class Technique</b><small id="technique-desc">A focused discipline action</small></div><kbd>J</kbd></div>
-          <div class="loadout-row"><div class="spell-icon aura">◉</div><div class="loadout-info"><b>Battle Aura</b><small>Vigor · body reinforcement</small></div><kbd>R</kbd></div>
+          <div class="loadout-row"><div class="spell-icon aura">◉</div><div class="loadout-info"><b id="aura-name">Battle Aura · Vigor</b><small id="aura-desc">Body reinforcement · R to toggle</small></div><kbd>R</kbd></div><div class="buff-status" id="buff-status">No Support effects active</div>
         </section>
         <section class="panel objectives">
           <div class="panel-heading"><span>FIELD NOTES</span><span class="quest-count">MAIN QUEST</span></div>
