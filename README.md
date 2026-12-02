@@ -1,70 +1,41 @@
-# First Light — Elemental Energy RPG (3D prototype)
+# First Light — Elemental Energy RPG
 
-A browser-playable, stylized low-poly 3D prototype inspired by the Elemental Energy Action RPG design documents.
+A browser-playable 3D prototype for the Elemental Energy Action RPG.
 
 ## Run the game
 
-This version uses Three.js ES modules, so run it from a local web server instead of double-clicking `index.html`.
+Open `index.html` through a local web server or visit the GitHub Pages site. The game loads Three.js 0.187.0 from jsDelivr using an ES module import map. An internet connection is required for that CDN dependency.
 
-### Windows (Python installed)
-1. Extract this project folder.
-2. Open the folder in File Explorer.
-3. Click the address bar, type `cmd`, and press Enter.
-4. In the terminal window, run:
+For local testing with Python installed, open a terminal in this folder and run:
 
-   ```bash
-   py -m http.server 8000
-   ```
+```bash
+python -m http.server 8000
+```
 
-5. Open `http://localhost:8000` in Chrome, Edge or Opera.
-
-If `py` is unavailable, try `python -m http.server 8000`.
-
-The 3D library is loaded from the jsDelivr CDN using the pinned Three.js 0.187.0 release. An internet connection is required on first load and while playing.
+Then open `http://localhost:8000`.
 
 ## Controls
 
-- `W A S D` — move
-- `J` — class action
-- `Q` — cast current spell
-- `E` — interact with nearby town characters
-- `F` — open Spellforge
-- `R` — toggle Battle Aura
-- `Shift` — dash
-- Drag the world with the mouse — orbit camera
-- Mouse wheel — zoom
-- World Map — travel between the hub and starter zones
+- WASD / arrow keys: move
+- J: class action
+- Q: cast the equipped spell
+- E: interact
+- F: open the Spellforge
+- R: toggle Battle Aura
+- Shift: dash
+- Drag the 3D canvas: orbit camera
+- Mouse wheel: zoom
 
-## Character creator
+## Character creation
 
-The creator includes:
-- All five races from the Master Design Document: Human, Elf, Dwarf, Demon and Dragon.
-- Documented Human, Elf and Dwarf sub-races, Demon bloodline classes 1–9, and Dragon blood-purity tiers.
-- All ten main classes and their documented specializations.
-- Specializations are listed for every main class and remain locked until Awakened (Category 2), matching the document.
-- Five MVP creation talents, with the documented six ranks and creation-point costs, capped at 100 points.
-- Cosmetic appearance controls: gender presentation, height, face shape, hairstyle, scars, skin tone and hair colour. Cosmetic controls do not grant racial/stat bonuses.
+The creator lists all five races and their documented sub-races / lineages, all ten main classes, all ten specialization paths per class, five MVP talents and five elemental forms. Specializations remain locked until Awakened (Category 2). Eligibility indicators use the design document's race proficiency thresholds; Holy Elves cannot choose Warlock paths.
 
-The original MVP specification limits the playable slice to Common Human and Warrior, Mage or Spellblade. The expanded roster is exposed here as a character-creator preview; non-MVP race/class balancing and full subclass eligibility still need implementation and testing.
+The appearance catalogue contains 50 distinct hairstyles: 20 shared styles and six race-exclusive styles per race. The menu shows all 50; only the current race's six exclusive styles are selectable. Hair colours, face options, scars, height ranges and skin-colour wheel limits vary by race. The skin wheel clamps hue, saturation and lightness to the selected race's palette.
+
+Race benefits, trade-offs, stat multipliers, node ceilings, points per level and branch proficiencies are shown in the creator. Cosmetic choices do not add undocumented combat bonuses.
 
 ## Prototype scope and limitations
 
-Implemented in this build:
-- A real-time Three.js 3D scene with a stylized hub and three themed zones.
-- Procedural low-poly character preview, race silhouettes, NPCs and enemy models.
-- Basic movement, camera orbit, melee-range class action, elemental projectile, aura toggle and dash.
-- Enemy encounters, experience, levels, local saving, town interactions and a basic Tier 1 Spellforge.
-- A starter quest flow and a simple boss encounter.
+This is an early playable slice, not the complete game described by the Master Design Document. The expanded races and classes are available in the creator, and their documented starting modifiers and specialization access are displayed. Many later game systems (full race quests/ascensions, complete talent-node trees, all specialization kits, weapon arts, full rune grammar and higher-tier spell systems) still need implementation and balancing. The initial MVP scope in the design document is Common Human with Warrior, Mage or Spellblade.
 
-Not yet implemented in full:
-- The complete 200-node talent tree, all eight full-design magic talents, every race ascension, complete racial class-score restrictions, full combat-discipline trees and all subclass kits.
-- The full 504-rune parser, Tier 1–6 spell generation, precise mana/cast-time/power formulas, all support/destruction/Draconic rules, and the complete codex/shard progression.
-- Final 3D character assets, skeletal animation, audio, multiplayer, a complete 2×2 km region, the Hollow Archive and the Hollow Warden's adaptive trial rules.
-
-This is a playable visual and systems prototype, not the full RPG described in the documents. Some early combat values are prototype placeholders. The design references are the Master Design Document and MVP Description supplied with the project.
-
-## Files
-
-- `index.html` — game page and character creator
-- `style.css` — layout and interface styling
-- `game.js` — Three.js scene, player, character customisation and prototype gameplay
+Three.js rendering requires a compatible browser with WebGL / hardware acceleration and a connection to jsDelivr. If the library cannot load, character creation remains available in a fallback mode, but the 3D scene and combat cannot run until the renderer loads.
