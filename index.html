@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101813">
+  <title>First Light — Elemental Energy RPG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="First Light home"><span class="brand-mark">✧</span><span><b>FIRST LIGHT</b><small>AN ELEMENTAL ENERGY RPG</small></span></a>
+      <div class="top-actions"><span id="save-state">LOCAL SAVE</span><button id="help-btn" class="icon-btn" title="Controls">?</button><button id="reset-btn" class="icon-btn" title="New character">↻</button></div>
+    </header>
+
+    <main class="game-layout">
+      <section class="world-column">
+        <div class="scene-wrap" id="scene-wrap">
+          <div id="world-canvas" aria-label="3D game world"></div>
+          <div class="scene-vignette"></div>
+          <div class="scene-topline"><div class="zone-label"><i></i><span id="zone-name">THE CROSSROADS</span><small id="zone-subtitle">A quiet place between wild energies</small></div><div class="world-actions"><button class="world-chip" id="zones-btn">WORLD MAP</button><button class="world-chip" id="forge-btn">SPELLFORGE</button></div></div>
+          <div class="toast" id="toast"></div>
+          <div class="interact-hint" id="interact-hint">WASD to move · drag to orbit the camera</div>
+          <div class="world-bottom"><span>✦ <b id="world-loc">THE CROSSROADS</b></span><span id="world-target">Explore the hub</span></div>
+        </div>
+        <div class="controls-strip"><span><kbd>WASD</kbd> Move</span><span><kbd>J</kbd> Action</span><span><kbd>Q</kbd> Spell</span><span><kbd>E</kbd> Interact</span><span><kbd>F</kbd> Spellforge</span><span><kbd>R</kbd> Aura</span><span><kbd>SHIFT</kbd> Dash</span><span><kbd>DRAG</kbd> Orbit camera</span></div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="panel character-panel">
+          <div class="panel-heading"><span>ADVENTURER</span><span class="level-pill" id="level">LV 1</span></div>
+          <h2 id="hero-name">Wayfarer</h2><div class="muted" id="hero-class">Common Human · Mage</div>
+          <div class="resource"><div class="resource-label"><span>HEALTH</span><b id="hp-text">100 / 100</b></div><div class="bar"><i id="hp-bar" class="health"></i></div></div>
+          <div class="resource"><div class="resource-label"><span>MANA</span><b id="mana-text">100 / 100</b></div><div class="bar"><i id="mana-bar" class="mana"></i></div></div>
+          <div class="resource"><div class="resource-label"><span>STAMINA</span><b id="stamina-text">100 / 100</b></div><div class="bar"><i id="stamina-bar" class="stamina"></i></div></div>
+          <div class="xp-line"><span>EXPERIENCE</span><span id="xp-text">0 / 100</span></div><div class="bar thin"><i id="xp-bar" class="xp"></i></div>
+        </section>
+        <section class="panel">
+          <div class="panel-heading"><span>ADVENTURER LOADOUT</span><span class="muted" id="tier-label">TIER 1</span></div>
+          <div class="loadout-row"><div class="spell-icon thermal">✦</div><div class="loadout-info"><b id="spell-name">Flame Bolt</b><small id="spell-desc">A focused burst of thermal energy</small></div><kbd>Q</kbd></div>
+          <div class="loadout-row"><div class="spell-icon discipline">✧</div><div class="loadout-info"><b id="technique-name">Class Technique</b><small id="technique-desc">A focused discipline action</small></div><kbd>J</kbd></div>
+          <div class="loadout-row"><div class="spell-icon aura">◉</div><div class="loadout-info"><b>Battle Aura</b><small>Vigor · body reinforcement</small></div><kbd>R</kbd></div>
+        </section>
+        <section class="panel objectives">
+          <div class="panel-heading"><span>FIELD NOTES</span><span class="quest-count">MAIN QUEST</span></div>
+          <b id="quest-title">A Spark of Understanding</b>
+          <p id="quest-text">Speak to the Spellforge Keeper in town. Learn how runes shape magic.</p>
+          <div class="quest-progress"><i id="quest-progress"></i></div><div class="muted tiny" id="quest-step">0 / 3 milestones</div>
+        </section>
+        <section class="panel mini-stats"><div class="panel-heading"><span>STATUS</span><button id="talents-btn" class="text-btn">TALENTS ↗</button></div><div class="stat-grid"><div><small>GOLD</small><b id="gold">25</b></div><div><small>DEFEATED</small><b id="kills">0</b></div><div><small>ZONE</small><b id="zone-short">HUB</b></div></div></section>
+        <div class="sidebar-footer">FIRST LIGHT <span>3D PREVIEW BUILD 0.2</span></div>
+      </aside>
+    </main>
+  </div>
+
+  <section class="creator-overlay" id="creator-overlay" aria-label="Character creation">
+    <div class="creator-shell">
+      <div class="creator-heading"><div><div class="eyebrow">CHARACTER AWAKENING · 01</div><h1>Shape your beginning.</h1><p>Build your adventurer. Your appearance is yours to customise; your race, talents and class shape your path.</p></div><div class="creator-step">FIRST LIGHT <span> / </span> CHARACTER CREATION</div></div>
+      <div class="creator-content">
+        <form id="creator-form" class="creator-form">
+          <div class="form-scroll">
+            <section class="creator-section"><div class="section-title"><span>01</span><div><h2>Identity</h2><p>Give your character a name and choose a lineage.</p></div></div>
+              <label class="field"><span>CHARACTER NAME</span><input id="create-name" maxlength="20" value="Wayfarer" autocomplete="off"></label>
+              <div class="field-row"><label class="field"><span>RACE</span><select id="race-select"></select></label><label class="field"><span>SUB-RACE / BLOODLINE</span><select id="subrace-select"></select></label></div>
+              <div class="race-note" id="race-note">Common Human · balanced starting profile.</div>
+            </section>
+            <section class="creator-section"><div class="section-title"><span>02</span><div><h2>Appearance</h2><p>Cosmetic options only; these do not alter race statistics.</p></div></div>
+              <div class="field-row"><label class="field"><span>GENDER PRESENTATION</span><select id="gender-select"><option value="Masculine">Masculine</option><option value="Feminine">Feminine</option><option value="Androgynous">Androgynous</option></select></label><label class="field"><span>HEIGHT</span><div class="slider-line"><input id="height-select" type="range" min="0.88" max="1.12" step="0.02" value="1"><b id="height-value">Average</b></div></label></div>
+              <div class="field-row"><label class="field"><span>FACE SHAPE</span><select id="face-select"><option value="Oval">Oval</option><option value="Angular">Angular</option><option value="Round">Round</option><option value="Long">Long</option></select></label><label class="field"><span>HAIRSTYLE</span><select id="hair-select"><option>Short curls</option><option>Afro</option><option>Braids</option><option>Locs</option><option>Long waves</option><option>Undercut</option><option>Top knot</option><option>Bald</option></select></label></div>
+              <div class="field-row"><label class="field"><span>SCARS</span><select id="scar-select"><option value="None">None</option><option value="Brow scar">Brow scar</option><option value="Cheek scar">Cheek scar</option><option value="Twin scars">Twin scars</option></select></label><label class="field"><span>HAIR COLOUR</span><select id="hair-colour"><option value="#211914">Dark brown</option><option value="#111111">Black</option><option value="#74503a">Chestnut</option><option value="#b9a078">Blond</option><option value="#9a9a9a">Silver</option><option value="#8b453d">Auburn</option></select></label></div>
+              <div class="field"><span>SKIN TONE</span><div class="swatches" id="skin-swatches">
+                <button type="button" class="swatch active" data-skin="#f1c9a5" style="--swatch:#f1c9a5" aria-label="Skin tone 1"></button><button type="button" class="swatch" data-skin="#dca77e" style="--swatch:#dca77e" aria-label="Skin tone 2"></button><button type="button" class="swatch" data-skin="#b97852" style="--swatch:#b97852" aria-label="Skin tone 3"></button><button type="button" class="swatch" data-skin="#8c553d" style="--swatch:#8c553d" aria-label="Skin tone 4"></button><button type="button" class="swatch" data-skin="#633b2e" style="--swatch:#633b2e" aria-label="Skin tone 5"></button><button type="button" class="swatch" data-skin="#ead7bb" style="--swatch:#ead7bb" aria-label="Skin tone 6"></button><button type="button" class="swatch" data-skin="#c6b39a" style="--swatch:#c6b39a" aria-label="Skin tone 7"></button><button type="button" class="swatch" data-skin="#946f59" style="--swatch:#946f59" aria-label="Skin tone 8"></button>
+              </div></div>
+            </section>
+            <section class="creator-section"><div class="section-title"><span>03</span><div><h2>Discipline</h2><p>Choose your main class. The expanded design contains ten.</p></div></div>
+              <label class="field"><span>MAIN CLASS</span><select id="class-select"></select></label>
+              <div class="class-note" id="class-note">Warrior · martial arts and battle aura. MVP class.</div>
+              <label class="field"><span>SPECIALIZATION / SUBCLASS</span><select id="subclass-select" disabled><option>Locked — unlock at Awakened (Category 2)</option></select></label>
+              <div class="locked-note">Specializations are chosen through an Awakened ascension quest, as specified in the design. The list below shows the ten paths for your selected class; they remain locked until then.</div><div class="specialization-preview" id="specialization-preview" aria-live="polite"></div>
+            </section>
+            <section class="creator-section"><div class="section-title"><span>04</span><div><h2>Talents</h2><p>Spend up to 100 creation points across the five MVP talents.</p></div></div>
+              <div class="talent-budget"><span>CREATION POINTS USED</span><b id="talent-points">0 / 100</b></div>
+              <div class="talent-list" id="talent-list"></div>
+              <div class="rank-preview"><span>HIGHEST TALENT RANK</span><b id="rank-preview">Unranked</b></div>
+              <label class="field"><span>MAIN ELEMENTAL AFFINITY</span><select id="affinity-select"><option>Thermal</option><option>Kinetic</option><option>Electromagnetic</option><option>Gravitational</option><option>Chemical</option></select></label>
+            </section>
+          </div>
+          <div class="creator-footer"><div class="creator-footnote">Race roster and class list follow your Master Design Document. Some advanced systems remain prototype-stage.</div><button class="btn primary create-submit" type="submit">ENTER THE WORLD <span>→</span></button></div>
+        </form>
+        <aside class="preview-column"><div class="preview-top"><span>3D CHARACTER PREVIEW</span><span class="live-pill"><i></i> LIVE</span></div><div class="preview-window"><div class="preview-halo"></div><div class="preview-caption"><b id="preview-race">COMMON HUMAN</b><small id="preview-class">MAGE · NOVICE PATH</small></div><div class="preview-tip">Drag the scene to rotate · use the options to customise</div></div>
+          <div class="preview-stats"><div><small>HEALTH PROFILE</small><b id="preview-health">Balanced</b></div><div><small>MAGIC PROFILE</small><b id="preview-magic">Balanced</b></div><div><small>RACE CEILING</small><b id="preview-nodes">200 nodes</b></div></div>
+          <div class="preview-quote"><span>✧</span><p>“A path is not inherited. It is shaped by every choice made along the way.”</p></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal-backdrop" id="modal"><div class="modal" id="modal-content"></div></div>
+  <div class="log" id="log" aria-live="polite"></div>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
