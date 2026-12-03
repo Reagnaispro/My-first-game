@@ -325,18 +325,28 @@ for (let sourceIndex = 0; sourceIndex < THREE_SOURCES.length && !THREE; sourceIn
     try{
       if(!THREE)throw new Error('Three.js did not load from the configured CDN.');
       renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,powerPreference:'default',failIfMajorPerformanceCaveat:false});
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
-      renderer.shadowMap.enabled=false;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));
+      renderer.shadowMap.enabled=true;
+      renderer.shadowMap.type=THREE.PCFSoftShadowMap;
       renderer.outputColorSpace=THREE.SRGBColorSpace;
       renderer.toneMapping=THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure=1.08;
-      scene=new THREE.Scene();scene.background=new THREE.Color(0x17271e);scene.fog=new THREE.FogExp2(0x17271e,.014);
-      camera=new THREE.PerspectiveCamera(52,1,.1,220);
+      renderer.toneMappingExposure=1.12;
+      scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb8c3);scene.fog=new THREE.FogExp2(0x9bb8c3,.0048);
+      camera=new THREE.PerspectiveCamera(52,1,.1,320);
       camera.position.set(0,8,13);
       clock=new THREE.Clock();
-      scene.add(new THREE.HemisphereLight(0xcfe8d2,0x344333,1.8));
-      const sun=new THREE.DirectionalLight(0xffe4b5,1.8);sun.position.set(-24,34,18);scene.add(sun);
-      const fill=new THREE.DirectionalLight(0x8eb8d6,.55);fill.position.set(18,13,-18);scene.add(fill);
+      scene.add(new THREE.HemisphereLight(0xdceeff,0x48513d,1.55));
+      const sun=new THREE.DirectionalLight(0xffe8c5,2.35);
+      sun.position.set(-32,48,24);sun.castShadow=true;
+      sun.shadow.mapSize.set(1024,1024);
+      sun.shadow.camera.left=-95;sun.shadow.camera.right=95;
+      sun.shadow.camera.top=95;sun.shadow.camera.bottom=-95;
+      sun.shadow.camera.near=1;sun.shadow.camera.far=150;
+      sun.shadow.bias=-0.00025;sun.shadow.normalBias=0.025;
+      scene.add(sun);
+      const fill=new THREE.DirectionalLight(0x9ccfff,.8);fill.position.set(24,18,-28);scene.add(fill);
+      const rim=new THREE.DirectionalLight(0xffc987,.65);rim.position.set(0,22,42);scene.add(rim);
+      const ambient=new THREE.AmbientLight(0xffffff,.24);scene.add(ambient);
       worldRoot=new THREE.Group();scene.add(worldRoot);
       renderMount=container;container.innerHTML='';container.appendChild(renderer.domElement);
       renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';
@@ -367,12 +377,26 @@ for (let sourceIndex = 0; sourceIndex < THREE_SOURCES.length && !THREE; sourceIn
     const target=show?document.querySelector('.preview-window'):container;
     if(!target)return;
     renderMount=target;
+    // The renderer canvas must be attached to the visible game viewport, never left
+    // inside the creator overlay after the player enters the world.
     if(renderer.domElement.parentElement!==target)target.appendChild(renderer.domElement);
-    renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';renderer.domElement.style.display='block';
-    requestAnimationFrame(()=>{resize();updateCamera(0);});
+    Object.assign(renderer.domElement.style,{
+      position:'absolute',inset:'0',width:'100%',height:'100%',display:'block',
+      zIndex:'1',pointerEvents:'auto'
+    });
+    if(!show){
+      container.style.position='absolute';
+      container.style.inset='0';
+      container.style.width='100%';
+      container.style.height='100%';
+      container.style.zIndex='0';
+      container.style.visibility='visible';
+      container.style.opacity='1';
+    }
+    requestAnimationFrame(()=>{resize();updateCamera(0);if(renderer&&scene&&camera)renderer.render(scene,camera);});
   }
-  function material(color,roughness=1,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness,flatShading:true})}
-  function mesh(geo,mat,pos,scale,rot){const m=new THREE.Mesh(geo,mat);if(pos)m.position.set(...pos);if(scale)m.scale.set(...scale);if(rot)m.rotation.set(...rot);m.castShadow=false;m.receiveShadow=false;return m}
+  function material(color,roughness=.82,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness,flatShading:false})}
+  function mesh(geo,mat,pos,scale,rot){const m=new THREE.Mesh(geo,mat);if(pos)m.position.set(...pos);if(scale)m.scale.set(...scale);if(rot)m.rotation.set(...rot);m.castShadow=true;m.receiveShadow=true;return m}
   function disposeTree(root){if(!root)return;root.traverse?.(node=>{if(node.geometry)node.geometry.dispose();if(node.material){const mats=Array.isArray(node.material)?node.material:[node.material];mats.forEach(m=>m?.dispose?.());}})}
   function box(parent,pos,size,color,rot){const m=mesh(new THREE.BoxGeometry(...size),material(color),pos,null,rot);parent.add(m);return m}
   function sphere(parent,pos,scale,color,detail=1){const m=mesh(new THREE.IcosahedronGeometry(1,detail),material(color),pos,scale);parent.add(m);return m}
@@ -1132,7 +1156,26 @@ for (let sourceIndex = 0; sourceIndex < THREE_SOURCES.length && !THREE; sourceIn
     $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
     $('creator-form').addEventListener('keydown',e=>{if(e.key===' '&&e.target.tagName==='INPUT')e.stopPropagation()});
   }
-  function frame(){requestAnimationFrame(frame);if(!renderer||!scene||!camera)return;const dt=Math.min(.04,clock.getDelta());if(state.created)update(dt);else{if(playerGroup&&!dragging)playerGroup.rotation.y+=dt*.25;updateCamera(dt)}try{renderer.render(scene,camera)}catch(error){console.error('World render failed:',error);}}
+  let renderErrorShown=false;
+  function frame(){
+    requestAnimationFrame(frame);
+    if(!renderer||!scene||!camera)return;
+    const dt=Math.min(.04,clock.getDelta());
+    if(state.created)update(dt);else{if(playerGroup&&!dragging)playerGroup.rotation.y+=dt*.25;updateCamera(dt);}
+    try{
+      // Keep the live canvas in the correct viewport if a UI transition moved it.
+      if(state.created&&renderer.domElement.parentElement!==container)mountRendererInCreator(false);
+      renderer.render(scene,camera);
+      renderErrorShown=false;
+    }catch(error){
+      console.error('World render failed:',error);
+      if(!renderErrorShown){
+        renderErrorShown=true;
+        const detail=String(error?.message||error||'Unknown rendering error').slice(0,160);
+        toast('3D render error: '+detail);
+      }
+    }
+  }
 
   // Boot: character creation works independently of WebGL, with a clear fallback message.
   state=safeLoad();
