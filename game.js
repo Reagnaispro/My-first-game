@@ -1,9 +1,16 @@
 let THREE = null;
-try { THREE = await import('three'); }
-catch (primaryError) {
-  console.warn('Primary Three.js CDN failed; trying fallback CDN.', primaryError);
-  try { THREE = await import('https://unpkg.com/three@0.187.0/build/three.module.js'); }
-  catch (fallbackError) { console.error('Both Three.js sources failed.', fallbackError); }
+const THREE_SOURCES = [
+  () => import('three'),
+  () => import('https://unpkg.com/three@0.187.0/build/three.module.js'),
+  () => import('https://esm.sh/three@0.187.0')
+];
+for (let sourceIndex = 0; sourceIndex < THREE_SOURCES.length && !THREE; sourceIndex++) {
+  try {
+    THREE = await THREE_SOURCES[sourceIndex]();
+    console.info('Three.js loaded from source', sourceIndex + 1);
+  } catch (loadError) {
+    console.warn('Three.js source', sourceIndex + 1, 'failed.', loadError);
+  }
 }
 
 (() => {
@@ -317,7 +324,7 @@ catch (primaryError) {
   function initThree(){
     try{
       if(!THREE)throw new Error('Three.js did not load from the configured CDN.');
-      renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
+      renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,powerPreference:'default',failIfMajorPerformanceCaveat:false});
       renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
       renderer.shadowMap.enabled=false;
       renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -344,8 +351,13 @@ catch (primaryError) {
       renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
       rendererReady=true;resize();return true;
     }catch(error){
-      console.error('3D renderer unavailable:',error);rendererReady=false;renderer=null;
-      container.innerHTML='<div class="webgl-error"><b>3D preview is unavailable on this load.</b><span>The character creator still works. Check your internet connection and browser hardware acceleration, then reload to enable the live 3D scene.</span></div>';
+      console.error('3D renderer unavailable:',error);
+      rendererReady=false;
+      try{renderer?.dispose?.();}catch(disposeError){console.warn('Renderer cleanup failed.',disposeError);}
+      renderer=null;scene=null;camera=null;worldRoot=null;renderMount=null;
+      const detail=String(error?.message||error||'Unknown graphics error').slice(0,180);
+      const safeDetail=detail.replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+      container.innerHTML='<div class="webgl-error"><b>3D graphics could not start.</b><span>'+safeDetail+'</span><span>Try reloading with browser hardware acceleration enabled. The character options and saved progress are safe.</span></div>';
       return false;
     }
   }
@@ -1138,12 +1150,30 @@ catch (primaryError) {
   initializeCreator();
   rendererReady=initThree();
   if(rendererReady){
-    if(oldCreated){createZone(state.zone||'hub');makePlayer();creatorOpen=false;$('creator-overlay').classList.add('hidden');mountRendererInCreator(false)}
-    else{player.x=0;player.z=3;createZone('hub');makePlayer();mountRendererInCreator(true);creatorOpen=true;}
+    try{
+      if(oldCreated){createZone(state.zone||'hub');makePlayer();creatorOpen=false;$('creator-overlay').classList.add('hidden');mountRendererInCreator(false);}
+      else{player.x=0;player.z=3;createZone('hub');makePlayer();mountRendererInCreator(true);creatorOpen=true;}
+    }catch(worldError){
+      console.error('Initial world build failed; creating a safe starter scene.',worldError);
+      try{
+        while(worldRoot.children.length){const child=worldRoot.children[0];worldRoot.remove(child);disposeTree(child);}
+        const fallbackGround=mesh(new THREE.PlaneGeometry(180,180),material(0x52634a),[0,-.16,0],null,[-Math.PI/2,0,0]);
+        worldRoot.add(fallbackGround);
+        player.x=0;player.z=3;makePlayer();
+        mountRendererInCreator(!oldCreated);
+        toast('The region had a loading issue. A safe starter area has been opened.');
+      }catch(fallbackError){
+        console.error('Starter scene recovery failed.',fallbackError);
+        rendererReady=false;
+        const preview=document.querySelector('.preview-window');
+        if(preview)preview.insertAdjacentHTML('afterbegin','<div class="webgl-error"><b>The 3D scene could not finish loading.</b><span>'+String(fallbackError?.message||fallbackError).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))+'</span></div>');
+      }
+    }
   }else{
     if(oldCreated){creatorOpen=false;$('creator-overlay').classList.add('hidden');}
     else{creatorOpen=true;}
-    const preview=document.querySelector('.preview-window');if(preview&&!preview.querySelector('.webgl-error'))preview.insertAdjacentHTML('afterbegin','<div class="webgl-error"><b>3D character preview is waiting for graphics access.</b><span>All character options remain available. Check internet access for Three.js and browser hardware acceleration to render the live scene.</span></div>');
+    const preview=document.querySelector('.preview-window');
+    if(preview&&!preview.querySelector('.webgl-error'))preview.insertAdjacentHTML('afterbegin','<div class="webgl-error"><b>3D character preview is waiting for graphics access.</b><span>All character options remain available. Check internet access for Three.js and browser hardware acceleration to render the live scene.</span></div>');
   }
   bind();updateUI(false);startAutosave();loadRuneCodex();showMainMenu();if(rendererReady)frame();
 
