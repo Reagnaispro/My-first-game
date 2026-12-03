@@ -972,8 +972,8 @@ for (let sourceIndex = 0; sourceIndex < THREE_SOURCES.length && !THREE; sourceIn
     if(keys.shift&&player.stamina>0&&(forward||strafe))player.stamina=Math.max(0,player.stamina-24*dt);
     const worldLimit=(WORLD_PLACES[zoneId]?.size||240)/2-8;player.x=THREE.MathUtils.clamp(player.x,-worldLimit,worldLimit);player.z=THREE.MathUtils.clamp(player.z,-worldLimit,worldLimit);
     playerGroup.position.set(player.x,player.y+(player.onGround?Math.sin(performance.now()*.004)*.035:0),player.z);
-    if(walking&&player.onGround){player.stepTimer=(player.stepTimer||0)+dt;if(player.stepTimer>.34){player.stepTimer=0;createBurst(player.x,player.z,0x9b9a78,2);}}playerGroup.rotation.y=player.yaw;
     const walking=!!(forward||strafe),walkPhase=performance.now()*.012,swing=walking?.48:Math.sin(performance.now()*.002)*.025;
+    if(walking&&player.onGround){player.stepTimer=(player.stepTimer||0)+dt;if(player.stepTimer>.34){player.stepTimer=0;createBurst(player.x,player.z,0x9b9a78,2);}}playerGroup.rotation.y=player.yaw;
     (playerGroup.userData.animatedLegs||[]).forEach((limb,i)=>{limb.rotation.x=Math.sin(walkPhase+(i?Math.PI:0))*swing;});
     (playerGroup.userData.animatedArms||[]).forEach((limb,i)=>{limb.rotation.x=-Math.sin(walkPhase+(i?Math.PI:0))*swing*.72;});
     if(playerAura){playerAura.visible=player.aura;playerAura.rotation.z=performance.now()*.0004;}
@@ -1148,8 +1148,17 @@ for (let sourceIndex = 0; sourceIndex < THREE_SOURCES.length && !THREE; sourceIn
   function onPointerMove(e){if(!rendererReady||!dragging||!pointer)return;const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;pointer={x:e.clientX,y:e.clientY};cameraYaw-=dx*.006;cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.003,-.12,.92)}
   function onPointerUp(){dragging=false;pointer=null}
   function onWheel(e){if(!rendererReady)return;e.preventDefault();cameraDistance=THREE.MathUtils.clamp(cameraDistance+e.deltaY*.014,4.8,24)}
-  function keyDown(e){const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=true;if(e.repeat)return;if(k==='j')action();if(k==='q')castSpell();if(k==='e')interact();if(k==='f')showForge();if(k==='r')toggleAura();if(k==='shift')dash();if(k==='escape')closeModal()}
+  function keyDown(e){
+    const target=e.target;
+    if(target&&(/INPUT|TEXTAREA|SELECT/.test(target.tagName)||target.isContentEditable))return;
+    const k=e.key.toLowerCase();
+    if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
+    keys[k]=true;
+    if(e.repeat)return;
+    if(k==='j')action();if(k==='q')castSpell();if(k==='e')interact();if(k==='f')showForge();if(k==='r')toggleAura();if(k==='shift')dash();if(k==='escape')closeModal();
+  }
   function keyUp(e){keys[e.key.toLowerCase()]=false}
+  window.addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false)});
   function bind(){
     window.addEventListener('keydown',keyDown);window.addEventListener('keyup',keyUp);
     $('inventory-btn').onclick=inventoryDialog;$('zoom-in-btn').onclick=()=>{cameraDistance=Math.max(4.8,cameraDistance-1.5)};$('zoom-out-btn').onclick=()=>{cameraDistance=Math.min(24,cameraDistance+1.5)};$('menu-btn').onclick=showMainMenu;$('menu-play').onclick=playSelectedCharacter;$('menu-customize').onclick=()=>{$('main-menu').classList.add('hidden');customizeFromMenu();};$('menu-slots').onclick=()=>{$('main-menu').classList.add('hidden');characterSlotsDialog();};$('help-btn').onclick=helpDialog;$('reset-btn').onclick=resetGame;$('customize-btn').onclick=()=>{if(state.created){$('main-menu').classList.add('hidden');openCharacterCreator();}else customizeFromMenu();};$('talents-btn').onclick=talentsDialog;$('zones-btn').onclick=showZoneMap;$('forge-btn').onclick=showForge;$('slots-btn').onclick=characterSlotsDialog;$('quests-btn').onclick=questJournalDialog;$('codex-btn').onclick=()=>showCodexDialog('');$('armory-btn').onclick=openArmoryDialog;
@@ -1161,18 +1170,18 @@ for (let sourceIndex = 0; sourceIndex < THREE_SOURCES.length && !THREE; sourceIn
     requestAnimationFrame(frame);
     if(!renderer||!scene||!camera)return;
     const dt=Math.min(.04,clock.getDelta());
-    if(state.created)update(dt);else{if(playerGroup&&!dragging)playerGroup.rotation.y+=dt*.25;updateCamera(dt);}
     try{
+      if(state.created)update(dt);else{if(playerGroup&&!dragging)playerGroup.rotation.y+=dt*.25;updateCamera(dt);}
       // Keep the live canvas in the correct viewport if a UI transition moved it.
       if(state.created&&renderer.domElement.parentElement!==container)mountRendererInCreator(false);
       renderer.render(scene,camera);
       renderErrorShown=false;
     }catch(error){
-      console.error('World render failed:',error);
+      console.error('Game update/render failed:',error);
       if(!renderErrorShown){
         renderErrorShown=true;
-        const detail=String(error?.message||error||'Unknown rendering error').slice(0,160);
-        toast('3D render error: '+detail);
+        const detail=String(error?.message||error||'Unknown game-loop error').slice(0,160);
+        toast('Game loop error: '+detail);
       }
     }
   }
