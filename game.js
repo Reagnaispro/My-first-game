@@ -334,6 +334,9 @@ catch (primaryError) {
       renderMount=container;container.innerHTML='';container.appendChild(renderer.domElement);
       renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';
       window.addEventListener('resize',resize);
+      window.addEventListener('orientationchange',()=>setTimeout(resize,120));
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden)resize();});
+      if(typeof ResizeObserver!=='undefined'){const worldResizeObserver=new ResizeObserver(()=>resize());worldResizeObserver.observe(container);window.addEventListener('beforeunload',()=>worldResizeObserver.disconnect(),{once:true});}
       renderer.domElement.addEventListener('pointerdown',onPointerDown);
       window.addEventListener('pointermove',onPointerMove);
       window.addEventListener('pointerup',onPointerUp);
