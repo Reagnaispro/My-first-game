@@ -1,5 +1,10 @@
 let THREE = null;
-try { THREE = await import('three'); } catch (error) { console.warn('Three.js could not be loaded; character creation remains available in fallback mode.', error); }
+try { THREE = await import('three'); }
+catch (primaryError) {
+  console.warn('Primary Three.js CDN failed; trying fallback CDN.', primaryError);
+  try { THREE = await import('https://unpkg.com/three@0.187.0/build/three.module.js'); }
+  catch (fallbackError) { console.error('Both Three.js sources failed.', fallbackError); }
+}
 
 (() => {
   'use strict';
@@ -341,14 +346,15 @@ try { THREE = await import('three'); } catch (error) { console.warn('Three.js co
       return false;
     }
   }
-  function resize(){if(!renderer||!camera)return;const target=renderMount||container;const w=Math.max(1,target.clientWidth),h=Math.max(1,target.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+  function resize(){if(!renderer||!camera)return;const target=renderMount||container;const rect=target.getBoundingClientRect();const w=Math.max(1,Math.round(rect.width||window.innerWidth)),h=Math.max(1,Math.round(rect.height||window.innerHeight));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
   function mountRendererInCreator(show){
     if(!renderer)return;
     const target=show?document.querySelector('.preview-window'):container;
     if(!target)return;
     renderMount=target;
     if(renderer.domElement.parentElement!==target)target.appendChild(renderer.domElement);
-    renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';resize();
+    renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';renderer.domElement.style.display='block';
+    requestAnimationFrame(()=>{resize();updateCamera(0);});
   }
   function material(color,roughness=1,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness,flatShading:true})}
   function mesh(geo,mat,pos,scale,rot){const m=new THREE.Mesh(geo,mat);if(pos)m.position.set(...pos);if(scale)m.scale.set(...scale);if(rot)m.rotation.set(...rot);m.castShadow=false;m.receiveShadow=false;return m}
@@ -1107,11 +1113,11 @@ try { THREE = await import('three'); } catch (error) { console.warn('Three.js co
   function keyUp(e){keys[e.key.toLowerCase()]=false}
   function bind(){
     window.addEventListener('keydown',keyDown);window.addEventListener('keyup',keyUp);
-    $('inventory-btn').onclick=inventoryDialog;$('zoom-in-btn').onclick=()=>{cameraDistance=Math.max(4.8,cameraDistance-1.5)};$('zoom-out-btn').onclick=()=>{cameraDistance=Math.min(24,cameraDistance+1.5)};$('menu-btn').onclick=showMainMenu;$('menu-play').onclick=playSelectedCharacter;$('menu-customize').onclick=customizeFromMenu;$('menu-slots').onclick=customizeFromMenu;$('help-btn').onclick=helpDialog;$('reset-btn').onclick=resetGame;$('customize-btn').onclick=openCharacterCreator;$('talents-btn').onclick=talentsDialog;$('zones-btn').onclick=showZoneMap;$('forge-btn').onclick=showForge;$('slots-btn').onclick=characterSlotsDialog;$('quests-btn').onclick=questJournalDialog;$('codex-btn').onclick=()=>showCodexDialog('');$('armory-btn').onclick=openArmoryDialog;
+    $('inventory-btn').onclick=inventoryDialog;$('zoom-in-btn').onclick=()=>{cameraDistance=Math.max(4.8,cameraDistance-1.5)};$('zoom-out-btn').onclick=()=>{cameraDistance=Math.min(24,cameraDistance+1.5)};$('menu-btn').onclick=showMainMenu;$('menu-play').onclick=playSelectedCharacter;$('menu-customize').onclick=customizeFromMenu;$('menu-slots').onclick=characterSlotsDialog;$('help-btn').onclick=helpDialog;$('reset-btn').onclick=resetGame;$('customize-btn').onclick=()=>{if(state.created){$('main-menu').classList.add('hidden');openCharacterCreator();}else customizeFromMenu();};$('talents-btn').onclick=talentsDialog;$('zones-btn').onclick=showZoneMap;$('forge-btn').onclick=showForge;$('slots-btn').onclick=characterSlotsDialog;$('quests-btn').onclick=questJournalDialog;$('codex-btn').onclick=()=>showCodexDialog('');$('armory-btn').onclick=openArmoryDialog;
     $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
     $('creator-form').addEventListener('keydown',e=>{if(e.key===' '&&e.target.tagName==='INPUT')e.stopPropagation()});
   }
-  function frame(){requestAnimationFrame(frame);if(!renderer)return;const dt=Math.min(.04,clock.getDelta());if(state.created)update(dt);else{if(playerGroup&&!dragging)playerGroup.rotation.y+=dt*.25;updateCamera(dt)}renderer.render(scene,camera)}
+  function frame(){requestAnimationFrame(frame);if(!renderer||!scene||!camera)return;const dt=Math.min(.04,clock.getDelta());if(state.created)update(dt);else{if(playerGroup&&!dragging)playerGroup.rotation.y+=dt*.25;updateCamera(dt)}try{renderer.render(scene,camera)}catch(error){console.error('World render failed:',error);}}
 
   // Boot: character creation works independently of WebGL, with a clear fallback message.
   state=safeLoad();
