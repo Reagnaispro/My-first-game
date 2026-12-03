@@ -13,12 +13,16 @@
     "4 rotating timed events"
   ],
   "save_system": "3 local character slots; autosave every 25 seconds and on page unload",
-  "browser_e2e": "not run; JavaScript syntax and static asset checks run after this update",
+  "browser_e2e": "not run; source-level review only; test in browser after deployment",
   "new_features": [
     "Main menu: Play, Customize, Character Slots",
     "Per-character inventory with class-specific starter kits",
     "Acceleration/friction movement, sprint stamina, jump gravity",
     "Expanded orbit-camera zoom with on-screen controls",
-    "Footstep dust and landing/jump particle effects"
+    "Footstep dust and landing/jump particle effects",
+    "Full-screen world view with responsive in-game HUD",
+    "Corrected main-menu Customize and Character Slots routing",
+    "Three.js fallback CDN and responsive renderer sizing",
+    "Loading feedback and guarded world-map transitions"
   ]
 }
