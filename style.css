@@ -152,9 +152,9 @@ html,body{width:100%;height:100%;min-height:100%;overflow:hidden}
 .interact-hint{z-index:4;bottom:78px}
 .event-banner{z-index:4;top:124px}
 .toast{z-index:15}
-.modal-backdrop{z-index:30}
 .main-menu{z-index:40}
-.creator-overlay{z-index:35}
+.modal-backdrop{z-index:60}
+.creator-overlay{z-index:55}
 @media(max-width:900px){
   .sidebar{width:250px;right:9px;top:112px;bottom:54px}
   .controls-strip{max-width:calc(100% - 275px);gap:7px}
