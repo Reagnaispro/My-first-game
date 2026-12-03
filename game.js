@@ -405,7 +405,53 @@ for (let sourceIndex = 0; sourceIndex < THREE_SOURCES.length && !THREE; sourceIn
   function addTree(parent,x,z,scale=1,leaf=0x476b45){const g=new THREE.Group();g.position.set(x,0,z);parent.add(g);cylinder(g,[0,.8*scale,0],.16*scale,.24*scale,1.6*scale,0x5c4630,6);cone(g,[0,2.15*scale,0],1.05*scale,2.4*scale,leaf,7);cone(g,[0,2.9*scale,0],.77*scale,1.9*scale,leaf,7);return g}
   function addRock(parent,x,z,size=1,color=0x66705f){const r=sphere(parent,[x,size*.45,z],[size,size*.65,size*.8],color,0);r.rotation.set(Math.random()*.3,Math.random()*Math.PI,Math.random()*.25);return r}
   function addCrystal(parent,x,z,height,color=0x8bc5d8){const g=new THREE.Group();g.position.set(x,0,z);parent.add(g);const c=mesh(new THREE.OctahedronGeometry(.55,0),material(color,.35,.25),[0,height/2,0],[.7,height,.7]);g.add(c);g.userData.float=true;g.userData.baseY=0;g.userData.phase=Math.random()*6.28;return g}
-  function house(parent,x,z,w,d,h,wall,roof,label){const g=new THREE.Group();g.position.set(x,0,z);parent.add(g);box(g,[0,h/2,0],[w,h,d],wall);const r=cone(g,[0,h+.8,0],Math.max(w,d)*.75,1.65,roof,4,[0,Math.PI/4,0]);r.rotation.y=Math.PI/4;box(g,[0,.95,d/2+.015],[w*.18,1.9,.08],0x49352a);for(const sx of [-1,1])box(g,[sx*w*.28,h*.57,d/2+.035],[.42,.55,.08],0x8dbac0);if(label){const sign=box(g,[0,h*.77,d/2+.07],[w*.7,.32,.07],0x9b8058);sign.material=material(0x9b8058)}return g}
+  function house(parent,x,z,w,d,h,wall,roof,label){
+    const g=new THREE.Group();g.position.set(x,0,z);parent.add(g);
+    const wood=0x49382b,stone=0x625e53,trim=0xb69a68,glass=0x8dc8d2,doorColor=0x35271f;
+    // Raised stone footing and plaster/timber walls.
+    box(g,[0,.22,0],[w+.55,.44,d+.55],stone);
+    box(g,[0,h/2+.35,0],[w,h,d],wall);
+    box(g,[0,.52,d/2+.035],[w+.08,.16,.14],wood);
+    box(g,[0,h+.25,d/2+.035],[w+.08,.18,.14],wood);
+    for(const sx of [-1,1])for(const sz of [-1,1])box(g,[sx*(w/2-.16),h/2+.35,sz*(d/2-.035)],[.22,h,.22],wood);
+    // A proper gable roof: two pitched planes and matching front/back gables.
+    const rise=Math.max(1.15,Math.min(2.3,w*.19)),roofLen=Math.sqrt((w*.5)*(w*.5)+rise*rise)*1.12,angle=Math.atan2(rise,w*.5);
+    box(g,[-w*.245,h+.35+rise*.48,0],[roofLen,.24,d+1.0],roof,[0,0,angle]);
+    box(g,[w*.245,h+.35+rise*.48,0],[roofLen,.24,d+1.0],roof,[0,0,-angle]);
+    const gableShape=new THREE.Shape();gableShape.moveTo(-w*.5,0);gableShape.lineTo(w*.5,0);gableShape.lineTo(0,rise);gableShape.closePath();
+    const gableGeo=new THREE.ShapeGeometry(gableShape);
+    const frontGable=mesh(gableGeo,material(wall),[0,h+.35,d/2+.025]);g.add(frontGable);
+    const backGable=mesh(gableGeo,material(wall),[0,h+.35,-d/2-.025],[1,1,1],[0,Math.PI,0]);g.add(backGable);
+    cylinder(g,[0,h+.35+rise,0],.12,.12,d+1.1,wood,7,[Math.PI/2,0,0]);
+    // Roof edge fascia and two restrained rows of raised tile seams.
+    for(const sz of [-1,1]){
+      box(g,[0,h+.27,sz*(d/2+.51)],[w+.15,.16,.16],wood);
+      for(const row of [0,1])box(g,[0,h+.55+row*.42,sz*(d*.22)],[w*.74,.055,.09],trim,[0,0,sz===1?0:0]);
+    }
+    // Framed entrance with inset door, lintel and brass handle.
+    box(g,[0,1.12,d/2+.09],[w*.24,1.82,.12],doorColor);
+    for(const sx of [-1,1])box(g,[sx*w*.145,1.12,d/2+.17],[.13,1.98,.18],trim);
+    box(g,[0,2.12,d/2+.17],[w*.34,.14,.18],trim);
+    sphere(g,[w*.065,1.12,d/2+.19],[.055,.055,.035],0xd9b66d,1);
+    // Two inset, luminous windows with timber crossbars.
+    for(const sx of [-1,1]){
+      const wx=sx*w*.29,wz=d/2+.085,wy=Math.min(h*.61+ .35,h-.45);
+      box(g,[wx,wy,wz],[.78,.88,.12],wood);
+      box(g,[wx,wy,wz+.075],[.58,.68,.035],glass);
+      box(g,[wx,wy,wz+.105],[.055,.74,.035],trim);
+      box(g,[wx,wy,wz+.105],[.62,.055,.035],trim);
+      box(g,[wx,wy-.42,wz+.11],[.86,.08,.12],wood);
+    }
+    // A small chimney and a readable shop plaque.
+    box(g,[w*.29,h+rise*.72,-d*.18],[.48,1.65,.5],stone);
+    box(g,[w*.29,h+rise*.72+.84,-d*.18],[.62,.16,.64],wood);
+    if(label){
+      box(g,[0,h*.78+.35,d/2+.16],[w*.62,.38,.09],0x9b8058);
+      box(g,[0,h*.78+.35,d/2+.215],[w*.54,.045,.025],trim);
+    }
+    g.userData.buildingStyle='timber-gabled';
+    return g;
+  }
   function createZone(id){
     const cfg=WORLD_PLACES[id]||WORLD_PLACES.hub;
     zoneId=id;state.zone=id;state.visitedPlaces=state.visitedPlaces||[];if(!state.visitedPlaces.includes(id))state.visitedPlaces.push(id);
@@ -529,6 +575,27 @@ for (let sourceIndex = 0; sourceIndex < THREE_SOURCES.length && !THREE; sourceIn
     const legLength=race==='Dwarf'?.69:.78;
     for(const x of [-.23,.23]){const leg=cylinder(root,[x,.55,0],.19,.24,legLength,0x343d3a,7);animatedLegs.push(leg);sphere(root,[x,.16,.12],[.25,.15,.38],0x41382d,1)}
     for(const x of [-.68,.68]){const arm=cylinder(root,[x,1.7,0],.17,.21,.82,0x3d4c4b,7,[0,0,x<0?-.17:.17]);animatedArms.push(arm);sphere(root,[x,1.23,.02],[.19,.2,.18],sk.color,1)}
+    // Layered adventurer clothing: fitted chest panel, shoulder guards, bracers,
+    // belt hardware, boot cuffs and class-coloured cloth accents.
+    const armor=material(race==='Demon'?0x49313a:race==='Dragon'?0x465b58:0x69746e,.48,.38);
+    const leather=material(0x382c25,.9,.04);
+    const chest=mesh(new THREE.SphereGeometry(1,12,9),armor,[0,1.72,.43],[.43,.43,.15]);root.add(chest);
+    box(root,[0,1.38,.43],[.68,.11,.12],trim.color);
+    box(root,[0,1.13,.39],[.76,.14,.12],leather.color);
+    box(root,[0,1.13,.47],[.14,.15,.055],accent);
+    for(const x of [-.73,.73]){
+      const pauldron=mesh(new THREE.SphereGeometry(1,10,7),armor,[x,2.03,0],[.29,.2,.31]);root.add(pauldron);
+      const cuff=cylinder(root,[x*1.02,1.43,.02],.19,.19,.25,trim.color,8);
+      cuff.rotation.z=x<0?-.17:.17;
+      box(root,[x*1.03,.42,.08],[.36,.18,.43],leather.color);
+      box(root,[x*1.03,.55,.09],[.35,.08,.42],armor.color);
+    }
+    // A short mantle gives the silhouette depth without hiding the selected class colours.
+    const mantle=mesh(new THREE.ConeGeometry(.58,.66,6),cloth,[0,1.92,-.31],[1,.8,.62],[Math.PI,0,0]);root.add(mantle);
+    for(const x of [-.28,.28]){
+      sphere(root,[x,1.88,.52],[.055,.055,.035],trim.color,1);
+      box(root,[x,.94,.22],[.12,.08,.08],trim.color);
+    }
     // Head and face silhouette.
     const faceSize=faceScales[race]?.[a.face]||[.46,.55,.43];
     const head=mesh(new THREE.IcosahedronGeometry(1,2),sk,[0,2.42,0],faceSize);root.add(head);
