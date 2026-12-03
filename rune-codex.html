@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rune Codex</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{--bg:#f2f5f8;--fg:#17202b;--mut:#5b6877;--line:#cfd7e0;--card:#fff;--c0:#e4572e;--c1:#1f9e92;--c2:#c99700;--c3:#7b5fb5;--c4:#4f9d36;--c5:#3b6fd4;--c6:#b8578f;--c7:#0f8fa3;--c8:#7c8794;--c9:#d23b4e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171e;--fg:#e7ecf2;--mut:#98a5b4;--line:#2c3643;--card:#1a212b}}
+:root[data-theme="dark"]{--bg:#12171e;--fg:#e7ecf2;--mut:#98a5b4;--line:#2c3643;--card:#1a212b}
+html{height:auto;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 "Source Sans 3",system-ui,sans-serif}
+main{max-width:880px;margin:0 auto;padding:18px 14px 48px}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0}
+h1{font-size:26px}h3{font-size:16px;margin:22px 0 8px}
+.mut{color:var(--mut)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+button,input,select{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.tabs button.on{background:var(--fg);color:var(--bg)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:12px;line-height:1.2;text-align:center;cursor:pointer;word-break:break-word}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
+.det{display:flex;gap:12px;align-items:center}
+.sc{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.sec{display:none}.sec.on{display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+li{margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Rune Codex</h1>
+<p class="mut">The magic alphabet, the starter spellbook and the writing rules. Every glyph is generated: the frame shows the category and the strokes inside are unique to that rune.</p>
+<div class="tabs" id="tabs"></div>
+
+<section class="sec on" id="s0">
+<div class="row"><input id="q" placeholder="Search runes" style="flex:1 1 200px"></div>
+<p class="mut" id="legend"></p>
+<div class="card det" id="rd">Tap a rune to see its meaning and rule.</div>
+<div id="alpha"></div>
+</section>
+
+<section class="sec" id="s1">
+<div class="row"><select id="tf"><option value="">All tiers</option><option>1</option><option>2</option><option>3</option></select><input id="sq" placeholder="Search spells" style="flex:1 1 200px"></div>
+<p class="mut" id="scount"></p>
+<div class="sc"><table id="st"></table></div>
+</section>
+
+<section class="sec" id="s2">
+<p>Fixed Destruction spells. Cost is a share of max mana, and every cast needs a lock-on and a precision window. Players cannot design these. Curses are the one exception and grow like creation magic.</p>
+<div class="sc"><table id="dt"></table></div>
+</section>
+
+<section class="sec" id="s3">
+<h3>How a spell is written</h3>
+<p><b>Begin</b> · Tier Seal · Element (or Greater, or Form at Tier 1) · Influence (Tier 3+) · Shape · modifiers · Target · <b>End</b></p>
+<ul>
+<li><b>Slots:</b> 3 + tier + Proficiency bonus (0 to 6). Begin, End, the Tier Seal and Numerals are free.</li>
+<li><b>Caps per spell:</b> 1 Tier Seal, 1 primary Element or Greater, 1 Influence, 1 Shape, 2 Power runes per power category, 3 Behaviors, 2 Triggers, 2 Marks, 1 Counter, 2 Attunes, 2 Control runes, 1 Target.</li>
+<li><b>Cost:</b> N = (1 + sum of additive costs) × product of multipliers × conflict. Mana = e^c(tier) × N, never above e^30.</li>
+<li><b>Conflict:</b> opposed forms (Kinetic/Gravitational, Electromagnetic/Chemical) and internal poles (Flame/Frost, Acid/Verdant) multiply cost by e^(3 × the smaller share). A 60/40 split is ×3.3. A Truce rune halves the exponent.</li>
+<li><b>Power:</b> rune points fill the five power categories. The total never passes the spell budget (e² by default, or the affinity cap).</li>
+<li><b>Tier gates:</b> Tier 4 needs Category 2, Tier 5 needs Category 3, Tier 6 needs Category 4, plus the rank’s node gate.</li>
+<li><b>Support runes:</b> Healing adds +1 to +2 to the cost exponent and ×2 cast time. Curses add +2 and ×2. Buffs use the creation formulas.</li>
+<li><b>Sealed runes:</b> only in fixed Destruction spells. The Spellforge refuses them unless the sealed-rune criteria are met.</li>
+</ul>
+<h3>Rune families</h3>
+<div class="sc"><table id="ft"></table></div>
+</section>
+</main>
+<script>
+//GEN-START
+const FN=["Thermal","Kinetic","Electromagnetic","Gravitational","Chemical"];
+const EL=[["Flame","Frost","Magma","Steam","Ember"],["Gale","Tide","Impact","Sonic","Quake"],["Lightning","Radiance","Magnetism","Plasma","Spectrum"],["Stone","Metal","Gravity","Levitation","Singularity"],["Acid","Toxin","Verdant","Volatile","Rust"]];
+const ST=[["Burn","Chill","Melt","Scald","Smolder"],["Stagger","Drench","Stun","Deafen","Tremor"],["Shock","Dazzle","Pull","Ionize","Confuse"],["Slow","Sunder","Crush","Lift","Collapse"],["Corrode","Poison","Regrow","Detonate","Decay"]];
+const PC=["Potency","Reach","Velocity","Duration","Cunning"],LEAN=[0,2,1,3,4];
+const GN=["Thermal","Kinetic","Electromagnetic","Gravitational","Chemical","Power","Structure","Support","Control","Sealed"];
+const R=[],K={};
+const add=(g,fam,name,meaning,rule,a=0,m=1)=>{const r={n:R.length+1,g,fam,name,meaning,rule,a,m};R.push(r);K[fam+":"+name]=r;return r};
+const L=s=>s.trim().split("\n").map(x=>x.split("|"));
+const cT=t=>(t*t+3*t-4)/2;
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+FN.forEach((f,i)=>add(i,"Form",f,"Frame of "+f+" energy.","Chooses the form of a Tier 1 spell. Leans "+PC[LEAN[i]]+"."));
+EL.forEach((a,f)=>a.forEach((e,s)=>{const st=ST[f][s];
+add(f,"Element",e,e+": branch "+(s+1)+" of "+FN[f]+". Its mark is "+st+".","Primary thread, 60% weight. Needs a Tier 2 or higher seal.");
+add(f,"Influence",e+" Influence",e+" as the secondary current.","Influence thread, 40% weight (Tier 3+). +2 cost. Opposed forms add conflict ×3.3.",2);
+add(f,"Greater","Greater "+e,e+" in its purest form.","Primary and influence in one rune: 100% weight, no conflict. +3 cost.",3);
+add(f,"Counter","Counter-"+e,"The answer to "+e+".","Cancels "+e+" the spell touches and hits "+e+" targets ×1.5. +2 cost.",2);
+add(f,"Mark","Mark of "+st,"Brands the target with "+st+".","Applies "+st+" on hit, length from Duration points. +3 cost.",3);
+add(f,"Ward","Ward vs "+st,"Closes the body against "+st+".","Cuts "+st+" on the caster or an ally by 30%. +2 cost.",2);
+["Core","Trace","Surge"].forEach((v,j)=>add(f,"Signature",e+" "+v,(["A condensed","A lingering","A sudden"][j])+" form of "+e+".","Adds 0.2 "+PC[[0,3,2][j]]+". +"+(j+1)+" cost.",j+1))}));
+FN.forEach((f,i)=>[1,2,3,4,5].forEach(d=>add(i,"Attune","Attune "+f+" "+d,"Leans a spell toward "+f+".","Moves "+d*10+"% of thread weight toward "+f+". +"+d*2+" cost.",d*2)));
+const PA=[1,2,4,8,16],PM=[1.1,1.25,1.5,2,3],PP=[.05,.1,.2,.3,.45];
+PC.forEach(c=>[1,2,3,4,5].forEach(d=>{add(5,"Power",c+" "+d+"+","Raises "+c+", rank "+d+", additive.","+"+PP[d-1]+" "+c+" points. +"+PA[d-1]+" cost.",PA[d-1]);add(5,"Power",c+" "+d+"×","Raises "+c+", rank "+d+", multiplying.","+"+PP[d-1]+" "+c+" points. Cost ×"+PM[d-1]+".",0,PM[d-1])}));
+PC.forEach((a,i)=>PC.forEach((b,j)=>{if(i!==j)add(5,"Shift","Shift "+a+">"+b,"Moves effort from "+a+" to "+b+".","Moves 0.1 points from "+a+" to "+b+". +1 cost.",1)}));
+for(let t=1;t<=6;t++)add(6,"Tier","Tier "+t+" Seal","Sets the spell to tier "+t+".","Base cost e^"+cT(t)+", base cast "+(0.3*2.5**(t-1)).toFixed(2)+" s. "+(t>3?"Needs Category "+(t-2)+".":"Open to all."));
+for(let i=0;i<16;i++)add(8,"Numeral","Numeral "+i.toString(16).toUpperCase(),"The number "+i+".","Sets a count, such as split pieces or repeats. Free.");
+const SH=L(`Bolt|0|2|a fast single projectile
+Orb|0|0|a slow, heavy sphere
+Lance|1|2|a long piercing line
+Burst|1|1|a blast around a point
+Spray|1|1|a short spread of fragments
+Wave|2|1|a rolling front
+Cone|2|1|a widening cone
+Ring|2|1|an expanding ring
+Wall|2|3|a standing barrier
+Mine|2|4|a hidden trap
+Beam|3|0|a sustained ray
+Pillar|3|3|a vertical column
+Rain|4|1|a field of falling strikes
+Orbit|4|3|a ring that circles the caster
+Chain|4|4|a link that jumps between foes
+Spiral|5|2|a coiling projectile
+Barrage|6|2|a rapid volley
+Nova|8|1|a full-circle explosion
+Storm|10|3|a lasting zone of strikes
+Cataclysm|16|1|a catastrophic area event`).map(([n,a,c,d])=>{add(6,"Shape",n,cap(d)+".","+"+a+" cost. Adds 0.3 "+PC[c]+".",+a);return{n,a:+a,c:+c}});
+L(`Homing|steers toward the locked target
+Split|divides into three parts
+Pierce|passes through its first target
+Bounce|ricochets off surfaces
+Delay|holds still, then fires
+Return|flies back to the caster
+Arc|follows a high curve
+Curve|bends around obstacles
+Weave|zigzags toward the target
+Linger|stays after the hit
+Pulse|repeats its effect on a beat
+Echo|casts itself a second time
+Swell|grows as it travels
+Shrink|tightens as it travels
+Tether|stays linked to the caster
+Drift|slows to a crawl
+Skip|skims along the ground
+Volley|fires in a staggered line
+Magnet|draws nearby foes in
+Repel|pushes foes away
+Crash|breaks on contact with a wall
+Gather|collects stray energy
+Scatter|sprays on impact
+Mirror|copies itself behind the target
+Phase|passes through barriers
+Burrow|travels underground
+Cloak|hides from sight
+Flicker|blinks forward in steps
+Surge|speeds up near the target
+Ramp|builds power the longer it flies
+Taper|loses power with distance
+Stall|hangs in the air before moving
+Hasten|starts at full speed
+Branch|forks at the first obstacle
+Lure|attracts the nearest foe
+Seal|locks the target in place
+Mark|tags a target for allies
+Link|binds two targets together
+Cascade|triggers a copy on each hit
+Guard|circles a friendly target`).forEach(([n,d],i)=>add(6,"Behavior",n,cap(d)+".","Alters path or timing. +"+(2+(i*7)%5)+" cost.",2+(i*7)%5));
+L(`On Hit|it strikes
+On Kill|it kills
+On Expire|it fades
+On Block|it is blocked
+On Crit|it crits
+On Dodge|it is dodged
+On Cast|you start casting
+On Channel End|a channel ends
+On Reflect|it is reflected
+On Interrupt|you are interrupted
+On Death|you would die
+On Ally Hit|an ally is hit
+On Low Health|health drops below 30%
+On Low Mana|mana drops below 30%
+At Range|the target is far
+At Close|the target is near
+Charged|a full charge is held
+Overheated|the caster is overcharged
+Echoed|the spell repeats
+Delayed|a timer ends`).forEach(([n,w])=>add(6,"Trigger",n,"Fires a linked effect when "+w+".","Spawns one child effect. +2 cost.",2));
+L(`Biological|Healing|Drives cell metabolism to heal, bounded by the body.
+Detoxify|Healing|Strips poison, venom and disease.
+Purify|Healing|Removes curses and corruption by power contest.
+Divine|Healing|Mends any physical injury, never death.
+Fortify|Buff|Raises defence.
+Empower|Buff|Raises spell power.
+Haste|Buff|Raises movement and cast speed.
+Ward|Buff|Resists magic, can reflect curses.
+Shield|Buff|Absorbs damage.
+Focus|Buff|Widens precision windows.
+Clarity|Buff|Speeds mana regeneration.
+Veil|Buff|Hides the bearer.
+Weaken|Curse|Lowers the target’s power.
+Wither|Curse|Stops regeneration and drains health.
+Silence|Curse|Blocks casting.
+Bind|Curse|Slows or roots the target.
+Blind|Curse|Spoils aim and sight.
+Misfortune|Curse|Removes luck and critical hits.
+Mana Leak|Curse|Drains mana over time.
+Hex Link|Curse|Shares damage between two targets.`).forEach(([n,k,d])=>add(7,"Support",k+": "+n,d,k==="Healing"?"Healing: cost exponent +1 to +2, cast ×2.":k==="Curse"?"Curse: cost exponent +2, cast ×2.":"Buff: uses the creation formulas."));
+L(`Stabilize|Calms an unstable cast.|Lowers backlash odds. +2 cost.
+Anchor|Plants the caster.|Cast while moving slowly. +2 cost.
+Channel|Holds a spell open.|Drains mana each second. +2 cost.
+Overcharge|Pushes past safe limits.|+25% power, +50% cost.
+Quicken|Hurries the cast.|−15% cast time, +30% cost.
+Steady|Braces against hits.|Raises interrupt resistance. +2 cost.
+Truce: Kinetic/Gravitational|Calms an opposed pair.|Halves that conflict exponent. +2 cost.
+Truce: Electromagnetic/Chemical|Calms an opposed pair.|Halves that conflict exponent. +2 cost.
+Truce: Flame/Frost|Calms an internal pole.|Halves that conflict exponent. +2 cost.
+Truce: Acid/Verdant|Calms an internal pole.|Halves that conflict exponent. +2 cost.
+Lock-On|Holds a target.|Keeps the target through the cast. +1 cost.
+Precision Ring|Narrows the aim.|Widens the cast window slightly. +2 cost.
+Range Mark|Stretches the reach.|Extends range. +2 cost.
+Safeguard|Catches a fizzle.|Saves half the mana on a failed cast. +2 cost.
+Guard Cast|Shields the caster.|Blocks one interruption. +2 cost.`).forEach(([n,d,r])=>add(8,"Control",n,d,r,2));
+"Self,Ally,Enemy,Area,Ground,Cursor,Nearest,Weakest,Strongest,Party,Behind,Above,Caster Ring,Lock Target".split(",").forEach(n=>add(6,"Target",n,"Aims the spell at "+n.toLowerCase()+".","Chooses where the spell lands. Free."));
+L(`Begin|Opens a spell line.|Required first. Free.
+End|Closes a spell line.|Required last. Free.
+Link|Joins two lines.|Passes the result of one into the next. +1 cost.
+Branch|Splits a line.|Runs two lines at once. +2 cost.
+Loop|Repeats a line.|Needs a Numeral. +2 cost per repeat.
+Pause|Waits.|Needs a Numeral for seconds. Free.
+Store|Holds a spell.|Keeps a finished spell ready. +2 cost.
+Release|Frees a stored spell.|Fires a stored spell. Free.
+Group|Bundles runes.|Treats runes as one slot. +3 cost.
+Escape|Marks a rune as plain text.|Stops a rune from acting. Free.`).forEach(([n,d,r])=>add(8,"Syntax",n,d,r,r.includes("+")?+r.match(/\+(\d)/)[1]:0));
+L(`Frugal|Trims the price.|Cost ×0.9. Needs Magical Genius Expert.
+Lean|Trims the price harder.|Cost ×0.8. Needs Magical Genius Genius.
+Miser|Trims the price furthest.|Cost ×0.7. Needs Magical Genius Savant.
+Tithe|Pays in blood.|Pay 25% of the mana in health.
+Reserve|Draws on stored mana.|Uses a stored pool, once per rest.
+Overdraw|Spends past the pool.|Risks backlash if it empties the pool.`).forEach(([n,d,r])=>add(8,"Cost",n,d,r));
+["Erasure","Soul Snatch","Instant Death","Severance","Nullify","Necromancy","Lock","Precision","Range","Binding","Vessel","Silence"].forEach(n=>add(9,"Sealed",n+" Seal","Forbidden rune of "+n.toLowerCase()+".","Fixed Destruction spells only. The Spellforge refuses it without the sealed-rune criteria."));
+const E=[];EL.forEach((a,f)=>a.forEach((n,s)=>E.push({n,f,s})));
+const rel=(a,b)=>a===b?"same":((a===1&&b===3)||(a===3&&b===1)||(a===2&&b===4)||(a===4&&b===2))?"opp":Math.min((a-b+5)%5,(b-a+5)%5)===1?"adj":"far";
+const SP=[];
+function mk(t,name,parts,sh,extra,p,conf){const rs=[K["Tier:Tier "+t+" Seal"],...parts,K["Shape:"+sh.n],...extra];
+const A=rs.reduce((s,r)=>s+r.a,0),M=rs.reduce((s,r)=>s*r.m,1),N=(1+A)*M*conf,sum=p.reduce((a,b)=>a+b,0),k=sum>2?2/sum:1;
+SP.push({name,t,runes:rs,N,mana:Math.exp(cT(t))*N,cast:0.3*2.5**(t-1)*(1+0.15*Math.log(N)),pts:p.map(x=>x*k)})}
+const base=()=>[.15,.15,.15,.15,.15],S=n=>SH.find(x=>x.n===n);
+FN.forEach((f,i)=>["Bolt","Orb","Wave","Burst"].forEach(sn=>{const sh=S(sn),p=base();p[LEAN[i]]+=.4;p[sh.c]+=.3;mk(1,f+" "+sn,[K["Form:"+f]],sh,[],p,1)}));
+E.forEach((e,i)=>["Bolt","Lance","Orb","Wave","Wall","Burst","Ring","Mine"].forEach((sn,j)=>{const sh=S(sn),p=base(),ex=[];p[LEAN[e.f]]+=.4;p[sh.c]+=.3;
+if(j%2){const v=(i+j)%3;ex.push(K["Signature:"+e.n+" "+["Core","Trace","Surge"][v]]);p[[0,3,2][v]]+=.2}else{ex.push(K["Mark:Mark of "+ST[e.f][e.s]]);p[4]+=.1}
+mk(2,e.n+" "+sn,[K["Element:"+e.n]],sh,ex,p,1)}));
+const pole=(a,b)=>a.f===b.f&&a.s!==b.s&&((a.f===0&&a.s+b.s===1)||(a.f===4&&a.s+b.s===2&&a.s*b.s===0));
+E.forEach((P,i)=>E.forEach((Q,j)=>{const r=rel(P.f,Q.f),pick=i===j||(P.f===Q.f&&i!==j)||(r==="adj"&&Q.f===(P.f+1)%5)||(r==="far"&&P.s===Q.s);if(!pick)return;
+const sh=SH[8+((i*3+j)%12)],p=base();p[LEAN[P.f]]+=i===j?.4:.24;if(i!==j)p[LEAN[Q.f]]+=.16;p[sh.c]+=.3;p[4]+=.1;
+const ex=[K["Mark:Mark of "+ST[P.f][P.s]]];
+if(i===j)mk(3,"Greater "+P.n+" "+sh.n,[K["Greater:Greater "+P.n]],sh,ex,p,1);
+else mk(3,P.n+Q.n.toLowerCase()+" "+sh.n,[K["Element:"+P.n],K["Influence:"+Q.n+" Influence"]],sh,ex,p,(r==="opp"||pole(P,Q))?Math.exp(1.2):1)}));
+const DS=L(`Pare|Erasure|90|15|Erases an object or a small patch of matter.|Null Scar: forget one known spell for 1 h.
+Unwrite|Erasure|92|18|Erases an active spell effect or field.|Null Scar and a 5 s stagger.
+Excise|Erasure|95|22|Erases a limb, organ or weapon of a lower-category target.|Null Scar and max mana −10% for 10 min.
+Oblivion|Erasure|100|30|Erases a same-category target from existence.|All mana burned, Null Scar for 24 h, max mana −25% for 1 h.
+Soul Tug|Soul Snatch|80|10|Yanks the soul loose and stuns the target for 3 s.|Soul Rebound: stunned 6 s.
+Soul Siphon|Soul Snatch|85|12|Drains mana and life from a weakened target.|Soul Rebound and −15% max health for 10 min.
+Soul Bind|Soul Snatch|90|16|Traps a dying soul in a vessel item.|Soul Rebound, and the vessel shatters.
+Soul Devour|Soul Snatch|100|20|Consumes the soul: no revival, heals the caster.|Rebound stun 10 s and −25% max health for 30 min.
+Reaper’s Touch|Instant Death|100|20|Kills a lower-category target by touch.|Death Mark: the next lethal hit cannot be survived for 60 s.
+Final Word|Instant Death|100|24|Kills a lower-category target at range.|Death Mark for 60 s.
+Silent Verdict|Instant Death|100|26|Kills a same-category target that is unaware or stunned.|Death Mark for 120 s and no mana regeneration for 60 s.
+Last Breath|Instant Death|100|30|Kills a same-category target.|Death Mark for 300 s and stunned 8 s.
+Sever Bond|Severance|60|8|Cuts a summon, pet or ally bond.|Severed: no buffs or healing for 30 s.
+Cut Thread|Severance|70|10|Cuts one buff or channel from its source.|Severed for 30 s.
+Sever Fate|Severance|80|14|Strips luck and crits from a target for 2 min.|Severed for 60 s and your own luck is lost for 5 min.
+Unmake Link|Severance|90|16|Permanently cuts a curse, tether or soul link.|Severed for 60 s and allies’ links to you fray.
+Snuff|Nullify|50|2|Deletes a Tier 1 to 2 spell in flight.|Dead Zone: mana locked for 3 s.
+Negate|Nullify|60|3|Deletes a Tier 3 to 4 spell in flight.|Dead Zone for 5 s.
+Void Parry|Nullify|70|4|Deletes a spell and returns its mana cost to you.|Dead Zone for 8 s and you take the spell’s hit.
+Null Zero|Nullify|80|6|Deletes any spell, curse or ward in flight.|Dead Zone for 12 s and 25% of the spell’s mana as damage.
+Raise Thrall|Necromancy|70|15|Raises a corpse as a weak servant.|Necronic Madness for 8 s, no curse.
+Revive|Necromancy|90|24|Revives a dead NPC or player, with the chance rules of section 3.1.|Overreach backlash (section 3.4).
+Lazarus Rite|Necromancy|100|30|Revives with the best power return, at mastery 1 only.|Overreach backlash with doubled madness time.
+Hex|Curse|45|6|Entry curse: one effect, small budget. Players grow this like creation magic.|Recoil: a weak copy lands on the caster.
+Grand Hex|Curse|75|14|Full budget and two effects.|Recoil at full strength.`);
+const WIN={Erasure:.15,"Soul Snatch":.25,"Instant Death":.1,Severance:.3,Nullify:.2,Necromancy:.35,Curse:.5};
+//GEN-END
+const $=id=>document.getElementById(id);
+const fm=n=>n<1e4?n.toFixed(n<10?1:0):n.toExponential(1).replace("e+","e");
+function glyph(r,s){const p=(r.n*2531)%4096,sd=[3,0,4,6,5,8,7,0,9,12][r.g];
+const N=i=>[10+(i%3)*10,10+Math.floor(i/3)*10],E2=[[0,1],[1,2],[3,4],[4,5],[6,7],[7,8],[0,3],[3,6],[1,4],[4,7],[2,5],[5,8]];
+let ln="",fr="";E2.forEach((e,i)=>{if((p>>i)&1){const a=N(e[0]),b=N(e[1]);ln+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'"/>'}});
+if(!sd)fr='<circle cx="20" cy="20" r="18"/>';else{const pts=[];for(let k=0;k<sd;k++){const t=-Math.PI/2+k*2*Math.PI/sd;pts.push((20+18*Math.cos(t)).toFixed(1)+","+(20+18*Math.sin(t)).toFixed(1))}fr='<polygon points="'+pts.join(" ")+'"/>'}
+if(r.g===7)fr+='<circle cx="20" cy="20" r="14.5"/>';
+return '<svg viewBox="0 0 40 40" width="'+s+'" height="'+s+'" fill="none" stroke="var(--c'+r.g+')" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+fr+ln+'</svg>'}
+const TABS=["Alphabet ("+R.length+")","Creation spells ("+SP.length+")","Destruction ("+DS.length+")","Rules"];
+$("tabs").innerHTML=TABS.map((t,i)=>'<button data-i="'+i+'"'+(i?'':' class="on"')+'>'+t+'</button>').join("");
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".sec").forEach((s,i)=>s.classList.toggle("on",i==b.dataset.i))};
+$("legend").innerHTML=GN.map((g,i)=>'<span style="color:var(--c'+i+')">■</span> '+g).join(" · ");
+const FAMS=[...new Set(R.map(r=>r.fam))];
+function alpha(q){let h="";FAMS.forEach(f=>{const rs=R.filter(r=>r.fam===f&&(!q||(r.name+" "+r.meaning+" "+r.rule+" "+f).toLowerCase().includes(q)));if(!rs.length)return;h+='<h3>'+f+' <span class="mut">'+rs.length+'</span></h3><div class="tiles">'+rs.map(r=>'<button class="tile" data-n="'+r.n+'">'+glyph(r,44)+'<span>'+r.name+'</span></button>').join("")+'</div>'});$("alpha").innerHTML=h||"No runes match."}
+alpha("");$("q").oninput=e=>alpha(e.target.value.toLowerCase());
+$("alpha").onclick=e=>{const b=e.target.closest(".tile");if(!b)return;const r=R[b.dataset.n-1];$("rd").innerHTML=glyph(r,72)+'<div><b>'+r.name+'</b> <span class="mut">'+r.fam+' · '+GN[r.g]+' · #'+r.n+'</span><br>'+r.meaning+'<br><span class="mut">'+r.rule+'</span></div>';$("rd").scrollIntoView({block:"nearest"})};
+function spells(){const t=$("tf").value,q=$("sq").value.toLowerCase();const rs=SP.filter(s=>(!t||s.t==t)&&(!q||(s.name+s.runes.map(r=>r.name).join(" ")).toLowerCase().includes(q)));$("scount").textContent=rs.length+" spells";
+$("st").innerHTML='<tr><th>Spell</th><th>T</th><th>Runes</th><th>Mana</th><th>Cast</th><th>Power</th></tr>'+rs.map(s=>{const top=s.pts.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>PC[x[1]]+" "+x[0].toFixed(2)).join(", ");return '<tr><td><b>'+s.name+'</b></td><td>'+s.t+'</td><td>'+s.runes.slice(1).map(r=>r.name).join(" · ")+'</td><td>'+fm(s.mana)+'</td><td>'+s.cast.toFixed(1)+' s</td><td>'+top+'</td></tr>'}).join("")}
+$("tf").onchange=spells;$("sq").oninput=spells;spells();
+$("dt").innerHTML='<tr><th>Spell</th><th>Concept</th><th>Cost</th><th>Cast</th><th>Window</th><th>Effect</th><th>Backlash</th></tr>'+DS.map(d=>'<tr><td><b>'+d[0]+'</b></td><td>'+d[1]+'</td><td>'+d[2]+'%</td><td>'+d[3]+' s</td><td>'+WIN[d[1]]+' s</td><td>'+d[4]+'</td><td>'+d[5]+'</td></tr>').join("");
+$("ft").innerHTML='<tr><th>Family</th><th>Runes</th><th>Group</th></tr>'+FAMS.map(f=>{const rs=R.filter(r=>r.fam===f);return '<tr><td>'+f+'</td><td>'+rs.length+'</td><td>'+GN[rs[0].g]+'</td></tr>'}).join("");
+</script>
+</body>
+</html>

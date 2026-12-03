@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Energy Codex</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{--bg:#f2f5f8;--fg:#17202b;--mut:#5b6877;--line:#cfd7e0;--card:#fff;--red:#d23b4e;
+--c0:#e4572e;--c1:#1f9e92;--c2:#e2a900;--c3:#7b5fb5;--c4:#4f9d36;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171e;--fg:#e7ecf2;--mut:#98a5b4;--line:#2c3643;--card:#1a212b;--red:#ff6b7d}}
+:root[data-theme="dark"]{--bg:#12171e;--fg:#e7ecf2;--mut:#98a5b4;--line:#2c3643;--card:#1a212b;--red:#ff6b7d}
+html{height:auto;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 "Source Sans 3",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1,h2{font-family:Sora,system-ui,sans-serif;line-height:1.2;margin:0}
+h1{font-size:28px}h2{font-size:20px;margin:36px 0 6px}
+p{margin:6px 0 12px;max-width:62ch}.mut{color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:6px;padding:4px 10px;font-size:15px}
+.col{flex:1 1 130px;min-width:130px}.col h3{margin:0 0 6px;font:700 15px Sora,sans-serif;color:var(--c)}
+.col .chip{display:block;margin-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.sc{overflow-x:auto;border:1px solid var(--line);background:var(--card);padding:8px;border-radius:6px}
+.mx{display:grid;grid-template-columns:8px repeat(25,15px);gap:1px;width:max-content}
+.cell{width:15px;height:15px;border:0;padding:0;border-radius:2px;background:color-mix(in srgb,var(--c) var(--a,20%),var(--bg));cursor:pointer}
+.r-same{--a:55%}.r-adj{--a:32%}.r-far{--a:14%}.g{--a:100%}
+.r-opp{background:repeating-linear-gradient(45deg,var(--red) 0 2px,transparent 2px 5px)}
+.cell.on{outline:2px solid var(--fg);outline-offset:1px}
+.strip{background:var(--c);min-height:6px;border-radius:1px}
+.out{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:12px}
+.out h3{margin:0 0 4px;font:700 18px Sora,sans-serif}
+.bar{display:flex;height:12px;border-radius:3px;overflow:hidden;margin:8px 0}
+.bar i{display:block;background:var(--c)}
+.f{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0;font-weight:600}
+button,select,input{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+input{width:100%;box-sizing:border-box}
+button{cursor:pointer}
+svg text{fill:var(--fg);font:600 12px Sora,sans-serif}
+</style>
+</head>
+<body>
+<main>
+<h1>Energy Codex</h1>
+<p class="mut">Five forms of energy, split again and again. Tiers 1 to 3 are charted below, and the same rule generates tiers 4 to 6.</p>
+
+<h2>Tier 1: the five forms</h2>
+<p>The ring decides affinity. Neighbours blend naturally. Dashed red lines mark opposed forms. Thermal has no opposite, because it already holds fire and ice.</p>
+<svg viewBox="0 0 300 250" width="100%" style="max-width:340px" role="img" aria-label="Ring of five energy forms with two opposed pairs" id="ring"></svg>
+<table>
+<tr><th>Relation to your main</th><th>Power cap</th><th>Mana cost cap</th></tr>
+<tr><td>Main form</td><td>e<sup>4</sup></td><td>e<sup>15</sup></td></tr>
+<tr><td>Neighbour (2)</td><td>e<sup>3</sup></td><td>e<sup>20</sup></td></tr>
+<tr><td>Two steps, not opposed</td><td>e<sup>1.5</sup></td><td>e<sup>25</sup></td></tr>
+<tr><td>Opposed</td><td>e<sup>0</sup> (no growth)</td><td>e<sup>30</sup></td></tr>
+</table>
+<p class="mut">Savant values. Lower levels move partway from the baseline of e<sup>2</sup> and e<sup>30</sup>.</p>
+
+<h2>Tier 2: each form splits into five</h2>
+<div class="row" id="t2"></div>
+
+<h2>Tier 3: every Tier 2 crossed with every Tier 2</h2>
+<p>Rows are the primary (60%). Columns are the influence (40%). Tap a cell.</p>
+<div class="sc"><div class="mx" id="mx"></div></div>
+<p class="mut">Solid = pure form. Strong tint = same form. Light tint = neighbour. Faint = two steps. Red hatch = opposed forms.</p>
+<div class="out" id="m-out">Tap a cell to see its spell.</div>
+
+<h2>Tiers 4 to 6: the formula</h2>
+<p>Every element from Tier 3 up is an ordered pair of elements from the tier below. That gives the count, the threads and the cost.</p>
+<div class="f">Elements at tier t: N<sub>t</sub> = 5<sup>2^(t−1)</sup></div>
+<div class="f">Tier t = (primary, influence). Index i → primary = ⌊i ÷ N<sub>t−1</sub>⌋, influence = i mod N<sub>t−1</sub></div>
+<div class="f">Weights: primary ×0.6, influence ×0.4, applied down to Tier 2. A tier t spell has 2<sup>t−2</sup> threads.</div>
+<div class="f">Base cost exponent c = (t² + 3t − 4) ÷ 2. Base cast time = 0.3 × 2.5<sup>t−1</sup> seconds.</div>
+<div class="f">Power cap = Σ(form share × cap for that form). Cost exponent = c × Σ(form share × cost cap ÷ 30).</div>
+<div class="f">Conflict ×e<sup>3 × smaller share</sup> for each opposed pair (Kinetic/Gravitational, Electromagnetic/Chemical).</div>
+<div class="sc"><table id="tt"></table></div>
+
+<h2>Decode any spell</h2>
+<div class="row" style="align-items:end">
+<label>Tier<br><select id="tier"><option>3</option><option>4</option><option>5</option><option selected>6</option></select></label>
+<label style="flex:1 1 200px">Index<br><input id="idx" inputmode="numeric" value="12345678901234567890"></label>
+<button id="rnd">Random</button>
+</div>
+<div class="out" id="d-out"></div>
+</main>
+<script>
+const F=[["Thermal","Flame","Frost","Magma","Steam","Ember"],["Kinetic","Gale","Tide","Impact","Sonic","Quake"],["Electromagnetic","Lightning","Radiance","Magnetism","Plasma","Spectrum"],["Gravitational","Stone","Metal","Gravity","Levitation","Singularity"],["Chemical","Acid","Toxin","Verdant","Volatile","Rust"]];
+const NM=F.flatMap(f=>f.slice(1)),FN=F.map(f=>f[0]);
+const OV={"Frost|Gale":"Blizzard","Flame|Gale":"Firestorm","Verdant|Tide":"Overgrowth","Flame|Volatile":"Detonation","Tide|Lightning":"Storm Surge","Stone|Magma":"Obsidian","Acid|Metal":"Corrosion","Magma|Stone":"Lava Crust"};
+const CAP={same:[4,15],adj:[3,20],far:[1.5,25],opp:[0,30]};
+const $=id=>document.getElementById(id);
+const fm=t=>Math.floor(t/5);
+function rel(a,b){if(a==b)return"same";const o=(a==1&&b==3)||(a==3&&b==1)||(a==2&&b==4)||(a==4&&b==2);if(o)return"opp";const d=Math.min((a-b+5)%5,(b-a+5)%5);return d==1?"adj":"far"}
+function stats(w,m){let p=0,k=0;w.forEach((x,f)=>{if(x){const c=CAP[rel(m,f)];p+=x*c[0];k+=x*c[1]/30}});return{p,k}}
+function conflict(w){return[[1,3],[2,4]].reduce((a,[x,y])=>a*Math.exp(3*Math.min(w[x],w[y])),1)}
+function dec(t,i){if(t==2)return[[Number(i),1]];const N=5n**(2n**BigInt(t-2)),P=i/N,Q=i%N;return[...dec(t-1,P).map(([a,w])=>[a,w*.6]),...dec(t-1,Q).map(([a,w])=>[a,w*.4])]}
+const cT=t=>(t*t+3*t-4)/2,cast=t=>0.3*2.5**(t-1);
+const big=n=>n<1e7?Math.round(n).toLocaleString():n.toExponential(2).replace("e+"," × 10^");
+function render(t,i){
+ const th=dec(t,i),agg={};th.forEach(([a,w])=>agg[a]=(agg[a]||0)+w);
+ const list=Object.entries(agg).sort((a,b)=>b[1]-a[1]);
+ const w=[0,0,0,0,0];th.forEach(([a,x])=>w[fm(a)]+=x);
+ let name=`Tier ${t} spell`;
+ if(t==3){const P=NM[th[0][0]],Q=NM[th[1][0]];name=OV[P+"|"+Q]||(P==Q?"Greater "+P:P+" × "+Q)}
+ const bar=w.map((x,f)=>x?`<i style="width:${x*100}%;--c:var(--c${f})" title="${FN[f]}"></i>`:"").join("");
+ const top=list.slice(0,6).map(([a,x])=>`${NM[a]} ${(x*100).toFixed(1)}%`).join(", ")+(list.length>6?`, +${list.length-6} more`:"");
+ const c=cT(t),cf=conflict(w);
+ const rows=FN.map((n,m)=>{const s=stats(w,m);return`<tr><td>${n}</td><td>e<sup>${s.p.toFixed(2)}</sup></td><td>×${s.k.toFixed(2)}</td><td>${big(Math.exp(c*s.k))}</td></tr>`}).join("");
+ return`<h3>${name}</h3><div>${top}</div><div class="bar">${bar}</div>
+ <div class="mut">${FN.map((n,f)=>w[f]?`${n} ${(w[f]*100).toFixed(1)}%`:"").filter(Boolean).join(" · ")}</div>
+ <p>Base mana ${big(Math.exp(c))} (e<sup>${c}</sup>) · base cast ${cast(t).toFixed(1)}s · conflict ×${cf.toFixed(2)}</p>
+ <table><tr><th>If your main is</th><th>Power cap</th><th>Cost</th><th>Base mana</th></tr>${rows}</table>`}
+// ring
+(function(){const P=[...Array(5)].map((_,k)=>{const a=(-90+72*k)*Math.PI/180;return[150+88*Math.cos(a),125+88*Math.sin(a)]});let s="";
+ for(let k=0;k<5;k++){const[a,b]=[P[k],P[(k+1)%5]];s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--mut)" stroke-width="2"/>`}
+ [[1,3],[2,4]].forEach(([x,y])=>s+=`<line x1="${P[x][0]}" y1="${P[x][1]}" x2="${P[y][0]}" y2="${P[y][1]}" stroke="var(--red)" stroke-width="2" stroke-dasharray="5 4"/>`);
+ P.forEach((p,k)=>{const ty=k==0?p[1]-20:p[1]+30;s+=`<circle cx="${p[0]}" cy="${p[1]}" r="14" fill="var(--c${k})"/><text x="${p[0]}" y="${ty}" text-anchor="middle">${FN[k]}</text>`});
+ $("ring").innerHTML=s})();
+$("t2").innerHTML=F.map((f,k)=>`<div class="col" style="--c:var(--c${k})"><h3>${f[0]}</h3>${f.slice(1).map(n=>`<span class="chip">${n}</span>`).join("")}</div>`).join("");
+// matrix
+(function(){let h='<div></div>';for(let c=0;c<25;c++)h+=`<div class="strip" style="--c:var(--c${fm(c)})"></div>`;
+ for(let r=0;r<25;r++){h+=`<div class="strip" style="--c:var(--c${fm(r)})"></div>`;
+  for(let c=0;c<25;c++){const k=rel(fm(r),fm(c));h+=`<button class="cell r-${k}${r==c?" g":""}" style="--c:var(--c${fm(r)})" data-i="${r*25+c}" aria-label="${NM[r]} with ${NM[c]}"></button>`}}
+ $("mx").innerHTML=h;
+ $("mx").onclick=e=>{const b=e.target.closest(".cell");if(!b)return;document.querySelectorAll(".cell.on").forEach(x=>x.classList.remove("on"));b.classList.add("on");$("m-out").innerHTML=render(3,BigInt(b.dataset.i))}})();
+// tier table
+$("tt").innerHTML='<tr><th>Tier</th><th>Elements</th><th>Threads</th><th>Base mana</th><th>Base cast</th></tr>'+[1,2,3,4,5,6].map(t=>{const n=5n**(2n**BigInt(t-1));return`<tr><td>${t}</td><td>${n.toLocaleString("en-US")}</td><td>${t<3?1:2**(t-2)}</td><td>${big(Math.exp(cT(t)))}</td><td>${cast(t).toFixed(1)}s</td></tr>`}).join("");
+// decoder
+function go(){const t=+$("tier").value;let i;try{i=BigInt($("idx").value.replace(/\D/g,"")||"0")}catch(e){i=0n}
+ const N=5n**(2n**BigInt(t-1));i=i%N;$("idx").value=i.toString();$("d-out").innerHTML=`<div class="mut">${N.toLocaleString("en-US")} possible spells at this tier</div>`+render(t,i)}
+$("tier").onchange=go;$("idx").onchange=go;
+$("rnd").onclick=()=>{const t=+$("tier").value,N=5n**(2n**BigInt(t-1));let s="";for(let k=0;k<30;k++)s+=Math.floor(Math.random()*10);$("idx").value=(BigInt(s)*BigInt(s)%N).toString();go()};
+go();
+</script>
+</body>
+</html>

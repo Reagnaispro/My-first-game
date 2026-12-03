@@ -1,0 +1,17 @@
+{
+  "javascript_syntax": "passed",
+  "html_entrypoint_present": true,
+  "stylesheet_present": true,
+  "rune_codex_runes": 504,
+  "creation_recipes": 500,
+  "fixed_destruction_spells": 25,
+  "world_content": [
+    "5 settlements",
+    "3 frontier regions",
+    "1 dungeon",
+    "main quest chain, side quests, hidden investigations",
+    "4 rotating timed events"
+  ],
+  "save_system": "5 local character slots; autosave every 25 seconds and on page unload",
+  "browser_e2e": "not run in this environment; local browser navigation was blocked by the execution sandbox"
+}
