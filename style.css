@@ -141,8 +141,10 @@ html,body{width:100%;height:100%;min-height:100%;overflow:hidden}
 .game-layout{position:absolute;inset:0;display:block;max-width:none;margin:0;padding:0}
 .world-column{position:absolute;inset:0;min-width:0}
 .scene-wrap{position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;border-radius:0;box-shadow:none}
-.scene-wrap #world-canvas{position:absolute;inset:0;width:100%;height:100%;background:#15221b}
-.scene-wrap canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+.scene-wrap #world-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;background:linear-gradient(180deg,#9bb8c3 0%,#718f76 58%,#52634a 100%);visibility:visible;opacity:1}
+.scene-wrap #world-canvas canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;visibility:visible!important;opacity:1!important;z-index:1}
+.scene-wrap .scene-vignette{z-index:2}
+.scene-wrap:after{z-index:2}
 .scene-topline{top:76px;left:18px;right:18px;z-index:3}
 .world-bottom{z-index:3;bottom:0;height:48px;padding:0 18px 14px}
 .controls-strip{position:absolute;left:16px;bottom:48px;z-index:4;max-width:calc(100% - 350px);padding:8px 11px;border:1px solid #71827355;border-radius:9px;background:#09130fc9;backdrop-filter:blur(8px)}
