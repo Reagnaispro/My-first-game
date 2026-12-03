@@ -67,7 +67,7 @@ The supplied design specifies **10 weapon families, 6 ranks and 180 Weapon Arts*
 
 ## Saves
 
-There are **five local character slots**. Each slot autosaves every **25 seconds** and again before page unload. Switching slots saves the current character first. Saves live in that browser's `localStorage` on that device; they are not cloud-synced and can be lost if the browser's site data is cleared.
+There are **three local character slots**. Each slot autosaves every **25 seconds** and again before page unload. Switching slots saves the current character first. Saves live in that browser's `localStorage` on that device; they are not cloud-synced and can be lost if the browser's site data is cleared.
 
 ## Implementation notes
 
@@ -76,3 +76,8 @@ The world, characters, enemies, buildings, landmarks, spell projectiles, telegra
 ## Latest interface and movement update
 
 The main menu now routes into the selected character slot, character customization, or slot selection. Inventory is stored per character and includes class-specific starter weapons, armour and supplies. Movement now uses acceleration and friction, stamina-aware sprinting, gravity and jumping; the orbit camera has a wider zoom range with on-screen zoom controls. The world remains a stylized low-poly 3D prototype designed to run on integrated graphics, not a photorealistic AAA-scale production.
+
+
+## Full-screen gameplay and latest fixes
+
+Gameplay now uses a full-screen 3D world with the character status, objectives and action controls layered over the scene as an in-game HUD. The main-menu Customize and Character Slots actions open their respective selection dialogs. The Three.js loader tries a secondary CDN if the primary source fails, and the renderer resizes with the viewport and its host element. World transitions show a loading notice before building the destination. These fixes have been checked in source; browser end-to-end testing is still required to confirm behavior on the player's device.
