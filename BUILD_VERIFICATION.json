@@ -13,7 +13,7 @@
     "4 rotating timed events"
   ],
   "save_system": "3 local character slots; autosave every 25 seconds and on page unload",
-  "browser_e2e": "not run; source-level review only; test in browser after deployment",
+  "browser_e2e": "not run in a real browser; JavaScript syntax and source-level regression checks passed; user confirmation still required",
   "new_features": [
     "Main menu: Play, Customize, Character Slots",
     "Per-character inventory with class-specific starter kits",
@@ -23,6 +23,11 @@
     "Full-screen world view with responsive in-game HUD",
     "Corrected main-menu Customize and Character Slots routing",
     "Three.js fallback CDN and responsive renderer sizing",
-    "Loading feedback and guarded world-map transitions"
+    "Loading feedback and guarded world-map transitions",
+    "Fixed movement-loop temporal-dead-zone crash (walking state now declared before use)",
+    "Keyboard movement ignores text-entry fields and clears held keys when the window loses focus",
+    "Game loop catches update/render errors so one exception does not permanently stop animation",
+    "Detailed gabled settlement buildings with stone foundations, timber framing, roof trim, chimneys, framed doors and windows",
+    "Layered character outfit geometry with chest armour, shoulder pieces, bracers, belt hardware and class-affinity accents"
   ]
 }
