@@ -246,14 +246,14 @@ try { THREE = await import('three'); } catch (error) { console.warn('Three.js co
   const EVENT_DURATION_SECONDS = 180;
 
   let renderer, scene, camera, clock, worldRoot, playerGroup, playerAura, playerHead, characterMat, characterAppearance;
-  let player = {x:0,y:0,z:0,yaw:0,hp:100,maxHp:100,mana:100,maxMana:100,stamina:100,maxStamina:100,attackCd:0,castCd:0,dashCd:0,invuln:0,aura:false};
+  let player = {x:0,y:0,z:0,yaw:0,vx:0,vz:0,vy:0,onGround:true,hp:100,maxHp:100,mana:100,maxMana:100,stamina:100,maxStamina:100,attackCd:0,castCd:0,dashCd:0,invuln:0,aura:false};
   let keys = {}, enemies = [], projectiles = [], effects = [], npcs = [], zoneId = 'hub', state, cameraYaw = 0, cameraPitch = .22, cameraDistance = 11, pointer = null, dragging = false;
   let toastTimer = 0, saveTimer = null, creatorOpen = true, renderMount = null, creatorInitialized = false, creatorMode = 'new';
   let skinSelection = { hue: 25, saturation: 0.42, lightness: 0.48 };
   let rendererReady = false;
   const container = $('world-canvas');
 
-  const SLOT_COUNT = 5;
+  const SLOT_COUNT = 3;
   const SLOT_KEY = 'firstLightCharacterSlotsV1';
   const ACTIVE_SLOT_KEY = 'firstLightActiveSlotV1';
   let activeSlot = 0;
@@ -261,8 +261,30 @@ try { THREE = await import('three'); } catch (error) { console.warn('Three.js co
   let runeCodex = null;
   let eventSpawnedFor = '';
 
+  const CLASS_STARTER_KITS = {
+    Warrior:[['Ironbound Sword','weapon','A balanced training blade.'],['Riveted Vanguard Coat','armour','Reliable protection for the front line.'],['Field Rations','consumable','Restores a little stamina outside combat.']],
+    Mage:[['Apprentice Focus Staff','weapon','A channeling staff tuned for spell control.'],['Wayfarer Mantle','armour','A light robe with a small mana reserve.'],['Lesser Mana Draught','consumable','Restores a little mana outside combat.']],
+    Ranger:[['Ashwood Longbow','weapon','A practical bow for accurate ranged attacks.'],['Trailguard Leathers','armour','Light armour for long journeys.'],['Field Rations','consumable','Restores a little stamina outside combat.']],
+    Rogue:[['Crossroads Twin Daggers','weapon','A matched pair for quick close-range strikes.'],['Duskwoven Leathers','armour','Flexible armour for swift movement.'],['Smokeleaf Tonic','consumable','A small restorative tonic.']],
+    Cleric:[['Pilgrim Mace','weapon','A simple mace carried by travelling healers.'],['Dawnward Vestments','armour','Protective vestments with a supportive focus.'],['Lesser Mana Draught','consumable','Restores a little mana outside combat.']],
+    Guardian:[['Oathkeeper Shield','weapon','A sturdy shield for defensive fighting.'],['Stonewatch Hauberk','armour','Heavy armour built to hold a line.'],['Field Rations','consumable','Restores a little stamina outside combat.']],
+    Warlock:[['Umbral Grimoire','weapon','A bound focus for controlled hexes.'],['Gloamweave Robes','armour','A dark robe reinforced against hostile energies.'],['Lesser Mana Draught','consumable','Restores a little mana outside combat.']],
+    Spellblade:[['Runed Arming Sword','weapon','A blade balanced for steel and spellwork.'],['Spellguard Jacket','armour','Armour stitched with basic warding marks.'],['Lesser Mana Draught','consumable','Restores a little mana outside combat.']],
+    Artificer:[['Copperbound Handtool','weapon','A compact runic implement for close work.'],['Tinker’s Fieldcoat','armour','A reinforced coat with tool loops.'],['Repair Kit','consumable','A basic kit for field maintenance.']],
+    Aurist:[['Resonance Baton','weapon','A tuned baton for shaping aura pulses.'],['Harmonic Mantle','armour','A light mantle that steadies energy flow.'],['Lesser Mana Draught','consumable','Restores a little mana outside combat.']]
+  };
+  function ensureInventory(){
+    state.inventory=Array.isArray(state.inventory)?state.inventory:[];
+    state.equipment=state.equipment||{};
+    if(!state.inventory.length){
+      const kit=CLASS_STARTER_KITS[state.class]||CLASS_STARTER_KITS.Mage;
+      state.inventory=kit.map(([name,type,description],i)=>({id:`starter-${slugKey(name)}`,name,type,description,quantity:1,rarity:i===0?'Common':'Worn',equipped:i<2}));
+      state.equipment={weapon:kit[0][0],armour:kit[1][0]};
+      state.gear=state.gear||freshState().gear;state.gear.weapon=({Warrior:'Sword',Mage:'Staff',Ranger:'Bow',Rogue:'Sword',Cleric:'Mace',Guardian:'Sword',Warlock:'Staff',Spellblade:'Sword',Artificer:'Staff',Aurist:'Staff'})[state.class]||'Sword';
+    }
+  }
   function freshState(){
-    return {version:3,created:false,name:'Wayfarer',race:'Human',subrace:'Common Human',gender:'Masculine',height:1,face:'Oval',hair:'Short curls',scar:'None',skin:SKIN,hairColor:HAIR_DEFAULT,class:'Mage',subclass:null,affinity:'Thermal',talents:{'Mana Pool':'Untrained','Cast Speed':'Untrained','Proficiency':'Untrained','Learning Speed':'Untrained','Elemental Affinity':'Untrained'},talentPoints:0,rank:'Untrained',level:1,xp:0,xpNext:100,points:0,gold:25,kills:0,quest:0,mainQuestStep:0,mainQuestKills:0,mainVisited:[],archivePlinths:[],archiveLoreRead:false,sideQuests:{},completedQuests:[],secretMissions:{},spellForged:false,shard:false,actionLabel:'Arcane Pulse',actionPower:16,spell:{name:'Flame Bolt',element:'Flame',form:'Thermal',shape:'Bolt',behavior:'Direct',tier:1,damage:24,mana:14},zone:'hub',talentNodes:0,unlockedPlaces:['hub','ashen','mire','wind'],visitedPlaces:['hub'],playSeconds:0,eventClock:0,eventSequence:0,eventNextAt:Date.now()+EVENT_INTERVAL_SECONDS*1000,activeEvent:null,eventHistory:[],codexEntries:[],autosaveEnabled:true,gear:{weapon:'Sword',rank:'Trainee',weaponRank:1,weaponXp:0,grade:1,weaponEnchant:0,armourEnchant:0,sockets:1,storedSpell:null,reservoir:0,reservoirMax:0},auraStyle:'Vigor',auraRank:1,activeBuffs:[],category:1};
+    return {version:3,created:false,inventory:[],equipment:{},name:'Wayfarer',race:'Human',subrace:'Common Human',gender:'Masculine',height:1,face:'Oval',hair:'Short curls',scar:'None',skin:SKIN,hairColor:HAIR_DEFAULT,class:'Mage',subclass:null,affinity:'Thermal',talents:{'Mana Pool':'Untrained','Cast Speed':'Untrained','Proficiency':'Untrained','Learning Speed':'Untrained','Elemental Affinity':'Untrained'},talentPoints:0,rank:'Untrained',level:1,xp:0,xpNext:100,points:0,gold:25,kills:0,quest:0,mainQuestStep:0,mainQuestKills:0,mainVisited:[],archivePlinths:[],archiveLoreRead:false,sideQuests:{},completedQuests:[],secretMissions:{},spellForged:false,shard:false,actionLabel:'Arcane Pulse',actionPower:16,spell:{name:'Flame Bolt',element:'Flame',form:'Thermal',shape:'Bolt',behavior:'Direct',tier:1,damage:24,mana:14},zone:'hub',talentNodes:0,unlockedPlaces:['hub','ashen','mire','wind'],visitedPlaces:['hub'],playSeconds:0,eventClock:0,eventSequence:0,eventNextAt:Date.now()+EVENT_INTERVAL_SECONDS*1000,activeEvent:null,eventHistory:[],codexEntries:[],autosaveEnabled:true,gear:{weapon:'Sword',rank:'Trainee',weaponRank:1,weaponXp:0,grade:1,weaponEnchant:0,armourEnchant:0,sockets:1,storedSpell:null,reservoir:0,reservoirMax:0},auraStyle:'Vigor',auraRank:1,activeBuffs:[],category:1};
   }
   function readSlots(){
     try{const raw=JSON.parse(localStorage.getItem(SLOT_KEY)||'[]');return Array.from({length:SLOT_COUNT},(_,i)=>raw[i]||null)}catch(e){return Array(SLOT_COUNT).fill(null)}
@@ -275,7 +297,7 @@ try { THREE = await import('three'); } catch (error) { console.warn('Three.js co
     try{
       const old=slot?.data||(slots.every(v=>!v)?JSON.parse(localStorage.getItem('firstLightSave')):null);
       if(!old)return freshState();const s=freshState();Object.assign(s,old);s.talents={...freshState().talents,...(s.talents||{})};s.rank=s.rank||'Untrained';s.talentPoints=Number.isFinite(s.talentPoints)?s.talentPoints:0;s.actionPower=Number.isFinite(s.actionPower)?s.actionPower:16;s.actionLabel=s.actionLabel||(s.class==='Mage'?'Arcane Pulse':'Discipline Burst');if(!s.race||!RACES[s.race])s.race='Human';if(!s.subrace)s.subrace='Common Human';if(!s.skin)s.skin=SKIN;if(!s.hairColor)s.hairColor=HAIR_DEFAULT;
-      if(!WORLD_PLACES[s.zone])s.zone='hub';s.unlockedPlaces=Array.isArray(s.unlockedPlaces)?s.unlockedPlaces:['hub','ashen','mire','wind'];s.visitedPlaces=Array.isArray(s.visitedPlaces)?s.visitedPlaces:['hub'];s.sideQuests=s.sideQuests||{};s.completedQuests=s.completedQuests||[];s.secretMissions=s.secretMissions||{};s.mainQuestStep=Number.isFinite(s.mainQuestStep)?s.mainQuestStep:(Number(s.quest)||0);s.archivePlinths=Array.isArray(s.archivePlinths)?s.archivePlinths:[];s.archiveLoreRead=!!s.archiveLoreRead;s.playSeconds=Number(s.playSeconds)||0;s.eventHistory=s.eventHistory||[];s.eventSequence=Number(s.eventSequence)||0;s.eventClock=Number(s.eventClock)||0;s.eventNextAt=Number(s.eventNextAt)||Date.now()+EVENT_INTERVAL_SECONDS*1000;s.gear={...freshState().gear,...(s.gear||{})};return s;
+      if(!WORLD_PLACES[s.zone])s.zone='hub';s.unlockedPlaces=Array.isArray(s.unlockedPlaces)?s.unlockedPlaces:['hub','ashen','mire','wind'];s.visitedPlaces=Array.isArray(s.visitedPlaces)?s.visitedPlaces:['hub'];s.sideQuests=s.sideQuests||{};s.completedQuests=s.completedQuests||[];s.secretMissions=s.secretMissions||{};s.mainQuestStep=Number.isFinite(s.mainQuestStep)?s.mainQuestStep:(Number(s.quest)||0);s.archivePlinths=Array.isArray(s.archivePlinths)?s.archivePlinths:[];s.archiveLoreRead=!!s.archiveLoreRead;s.playSeconds=Number(s.playSeconds)||0;s.eventHistory=s.eventHistory||[];s.eventSequence=Number(s.eventSequence)||0;s.eventClock=Number(s.eventClock)||0;s.eventNextAt=Number(s.eventNextAt)||Date.now()+EVENT_INTERVAL_SECONDS*1000;s.gear={...freshState().gear,...(s.gear||{})};s.inventory=Array.isArray(s.inventory)?s.inventory:[];s.equipment=s.equipment||{};return s;
     }catch(e){return freshState()}
   }
   function save(force=false){
@@ -719,7 +741,7 @@ try { THREE = await import('three'); } catch (error) { console.warn('Three.js co
     player.maxHp=Math.max(1,Math.round(100*spec.hp));player.maxMana=Math.max(1,Math.round(100*Math.max(.7,1+spec.mana*.055)));player.maxStamina=Math.round(100*(state.class==='Warrior'?1.2:1));
     if(editing){player.hp=Math.max(1,Math.min(player.maxHp,Math.round(oldHpRatio*player.maxHp)));player.mana=Math.max(0,Math.min(player.maxMana,Math.round(oldManaRatio*player.maxMana)));player.stamina=Math.max(0,Math.min(player.maxStamina,Math.round(oldStaminaRatio*player.maxStamina)));player.x=previousPosition.x;player.z=previousPosition.z;}
     else{player.hp=player.maxHp;player.mana=player.maxMana;player.stamina=player.maxStamina;player.attackCd=0;player.castCd=0;player.dashCd=0;player.invuln=0;player.aura=false;player.x=0;player.z=3;player.yaw=0;state.level=1;state.xp=0;state.xpNext=100;state.points=0;state.kills=0;state.gold=25;state.quest=0;state.spellForged=false;state.shard=false;state.talentNodes=0;}
-    state.created=true;state.actionLabel=({Warrior:'Weapon Technique',Mage:'Arcane Pulse',Ranger:'Ranger Technique',Rogue:'Shadow Technique',Cleric:'Mending Pulse',Guardian:'Guardian Stance',Warlock:'Hex Pulse',Spellblade:'Runeblade Pulse',Artificer:'Rune Pulse',Aurist:'Aura Strike'})[state.class]||'Discipline Burst';state.actionPower=Math.round(16*classBonus);
+    if(!editing){state.inventory=[];state.equipment={};ensureInventory();}else ensureInventory();state.created=true;state.actionLabel=({Warrior:'Weapon Technique',Mage:'Arcane Pulse',Ranger:'Ranger Technique',Rogue:'Shadow Technique',Cleric:'Mending Pulse',Guardian:'Guardian Stance',Warlock:'Hex Pulse',Spellblade:'Runeblade Pulse',Artificer:'Rune Pulse',Aurist:'Aura Strike'})[state.class]||'Discipline Burst';state.actionPower=Math.round(16*classBonus);
     if(!editing||oldAffinity!==state.affinity||!state.spell){const element=ELEMENTS[state.affinity][0];state.spell={name:`${element} Bolt`,element,form:state.affinity,shape:'Bolt',behavior:'Direct',tier:1,damage:24,mana:14};state.spellForged=false;}
     if(rendererReady&&scene){if(playerGroup){scene.remove(playerGroup);disposeTree(playerGroup)}makePlayer();if(!editing)createZone('hub');mountRendererInCreator(false);updateCamera(0);}
     else if(!rendererReady){$('world-canvas').innerHTML='<div class="webgl-error"><b>3D scene unavailable on this device right now.</b><span>Your character has been saved; enable browser hardware acceleration and reload to try the 3D world again.</span></div>';}
@@ -889,9 +911,23 @@ try { THREE = await import('three'); } catch (error) { console.warn('Three.js co
     if(state.gear?.storedSpell&&state.gear.reservoir<state.gear.reservoirMax&&player.mana>0){const refill=Math.min(state.gear.reservoirMax*.02/60*dt,player.mana);state.gear.reservoir+=refill;player.mana-=refill;}
     if(player.aura){const a=auraExponent();player.mana-=player.maxMana*.004*a*a*dt;if(player.mana<=0){player.mana=0;player.aura=false;if(playerAura)playerAura.visible=false;toast('Aura faded: mana depleted.')}}
     let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),strafe=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
-    if(forward||strafe){const len=Math.hypot(forward,strafe)||1;forward/=len;strafe/=len;const haste=(state.activeBuffs||[]).some(b=>b.name==='Haste'&&b.remaining>0)?1.2:1;const speed=(keys.shift?11:5.5)*haste;const vx=strafe*Math.cos(cameraYaw)-forward*Math.sin(cameraYaw),vz=strafe*Math.sin(cameraYaw)+forward*Math.cos(cameraYaw);player.x+=vx*speed*dt;player.z+=vz*speed*dt;player.yaw=Math.atan2(vx,vz);}
+    const inputLength=Math.hypot(forward,strafe)||1;forward/=inputLength;strafe/=inputLength;
+    const haste=(state.activeBuffs||[]).some(b=>b.name==='Haste'&&b.remaining>0)?1.2:1;
+    const topSpeed=(keys.shift&&player.stamina>8?9.2:5.8)*haste;
+    const targetVX=(strafe*Math.cos(cameraYaw)-forward*Math.sin(cameraYaw))*topSpeed;
+    const targetVZ=(strafe*Math.sin(cameraYaw)+forward*Math.cos(cameraYaw))*topSpeed;
+    const accel=(forward||strafe)?24:18;
+    player.vx+=(targetVX-player.vx)*Math.min(1,accel*dt/Math.max(topSpeed,1));
+    player.vz+=(targetVZ-player.vz)*Math.min(1,accel*dt/Math.max(topSpeed,1));
+    if(!forward&&!strafe){player.vx*=Math.exp(-7*dt);player.vz*=Math.exp(-7*dt);}
+    player.x+=player.vx*dt;player.z+=player.vz*dt;
+    if(forward||strafe)player.yaw=Math.atan2(player.vx,player.vz);
+    if(keys[' ']&&player.onGround){player.vy=7.1;player.onGround=false;createBurst(player.x,player.z,FORM_COLORS[state.affinity]||0xc9b477,4);}
+    const wasAirborne=!player.onGround;player.vy-=19.5*dt;player.y=(player.y||0)+player.vy*dt;if(player.y<=0){player.y=0;if(wasAirborne&&player.vy< -3)createBurst(player.x,player.z,0x9b9a78,5);player.vy=0;player.onGround=true;}
+    if(keys.shift&&player.stamina>0&&(forward||strafe))player.stamina=Math.max(0,player.stamina-24*dt);
     const worldLimit=(WORLD_PLACES[zoneId]?.size||240)/2-8;player.x=THREE.MathUtils.clamp(player.x,-worldLimit,worldLimit);player.z=THREE.MathUtils.clamp(player.z,-worldLimit,worldLimit);
-    playerGroup.position.set(player.x,Math.sin(performance.now()*.004)*.035,player.z);playerGroup.rotation.y=player.yaw;
+    playerGroup.position.set(player.x,player.y+(player.onGround?Math.sin(performance.now()*.004)*.035:0),player.z);
+    if(walking&&player.onGround){player.stepTimer=(player.stepTimer||0)+dt;if(player.stepTimer>.34){player.stepTimer=0;createBurst(player.x,player.z,0x9b9a78,2);}}playerGroup.rotation.y=player.yaw;
     const walking=!!(forward||strafe),walkPhase=performance.now()*.012,swing=walking?.48:Math.sin(performance.now()*.002)*.025;
     (playerGroup.userData.animatedLegs||[]).forEach((limb,i)=>{limb.rotation.x=Math.sin(walkPhase+(i?Math.PI:0))*swing;});
     (playerGroup.userData.animatedArms||[]).forEach((limb,i)=>{limb.rotation.x=-Math.sin(walkPhase+(i?Math.PI:0))*swing*.72;});
@@ -939,7 +975,7 @@ try { THREE = await import('three'); } catch (error) { console.warn('Three.js co
     const nearest=nearestNpc();$('interact-hint').textContent=nearest&&nearest.d<5.2?`E · Speak to ${nearest.name}`:'WASD move · J action · Q spell · E interact · drag to orbit';$('world-target').textContent=nearest&&nearest.d<5.2?`Near ${nearest.name}`:(state.activeEvent&&state.activeEvent.place===zoneId?`EVENT · ${state.activeEvent.name}`:enemies.length?`${enemies.length} creatures nearby`:'Explore the region');
     updateUI(false);
   }
-  function updateCamera(dt){if(!camera||!playerGroup)return;const target=new THREE.Vector3(player.x,1.7,player.z);const horizontal=Math.cos(cameraPitch)*cameraDistance;const offset=new THREE.Vector3(Math.sin(cameraYaw)*horizontal,Math.sin(cameraPitch)*cameraDistance+2.0,Math.cos(cameraYaw)*horizontal);camera.position.lerp(target.clone().add(offset),Math.min(1,dt?dt*6:1));camera.lookAt(target);}
+  function updateCamera(dt){if(!camera||!playerGroup)return;const target=new THREE.Vector3(player.x,1.7+(player.y||0)*.45,player.z);const horizontal=Math.cos(cameraPitch)*cameraDistance;const offset=new THREE.Vector3(Math.sin(cameraYaw)*horizontal,Math.sin(cameraPitch)*cameraDistance+2.0,Math.cos(cameraYaw)*horizontal);camera.position.lerp(target.clone().add(offset),Math.min(1,dt?dt*6:1));camera.lookAt(target);}
 
   function nearestNpc(){if(!npcs.length)return null;return npcs.map(n=>({...n,d:Math.hypot(n.x-player.x,n.z-player.z)})).sort((a,b)=>a.d-b.d)[0]}
   function interact(){if(!state.created)return;const n=nearestNpc();if(!n||n.d>5.2){toast('Move closer to a person, notice, relic or city character.');return;}openNpcDialog(n)}
@@ -985,9 +1021,28 @@ try { THREE = await import('three'); } catch (error) { console.warn('Three.js co
   function spawnTimedEventEnemy(){if(!state.activeEvent||eventSpawnedFor===state.activeEvent.id||!rendererReady)return;const ev=state.activeEvent;const type=ENEMY_TYPES.find(e=>slugKey(e.name)===ev.enemy)||ENEMY_TYPES.find(e=>e.id===ev.enemy);if(type){createEnemy({...type,hp:Math.round(type.hp*1.25),xp:Math.round(type.xp*1.5),name:`${ev.name} · ${type.name}`,boss:true,eventId:ev.id},player.x+18,player.z-16,{eventId:ev.id});eventSpawnedFor=ev.id;}}
   function characterSlotsDialog(){
     const slots=readSlots();const html=slots.map((slot,i)=>`<button class="choice slot-choice ${i===activeSlot?'selected':''}" data-slot="${i}"><b>SLOT ${i+1} · ${slot?.name||'EMPTY'}</b><small>${slot?.created?`${slot.data.race||'Human'} · ${slot.data.class||'Mage'} · Level ${slot.data.level||1} · ${slot.data.zone||'hub'}`:'No adventurer saved here'}</small><small>${slot?.updatedAt?new Date(slot.updatedAt).toLocaleString():'Available for a new character'}</small></button>`).join('');
-    openModal(`<div class="eyebrow">ADVENTURER ARCHIVE · 5 CHARACTER SLOTS</div><h2>Choose a journey</h2><p>Each slot has its own autosave. Switching characters saves the current one before loading another.</p><div class="slot-grid">${html}</div><div class="actions"><button class="btn" id="slots-close">CLOSE</button></div>`);$('slots-close').onclick=closeModal;document.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>switchCharacterSlot(Number(b.dataset.slot)));
+    openModal(`<div class="eyebrow">ADVENTURER ARCHIVE · 3 CHARACTER SLOTS</div><h2>Choose a journey</h2><p>Each slot has its own autosave. Switching characters saves the current one before loading another.</p><div class="slot-grid">${html}</div><div class="actions"><button class="btn" id="slots-close">CLOSE</button></div>`);$('slots-close').onclick=closeModal;document.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>switchCharacterSlot(Number(b.dataset.slot)));
   }
   function switchCharacterSlot(index){if(index<0||index>=SLOT_COUNT)return;save(true);activeSlot=index;localStorage.setItem(ACTIVE_SLOT_KEY,String(index));const slot=readSlots()[index];state=slot?.data?slot.data:freshState();restorePlayer(state);if(!RACES[state.race])state.race='Human';if(!WORLD_PLACES[state.zone])state.zone='hub';closeModal();if(rendererReady){createZone(state.zone);makePlayer();mountRendererInCreator(false)}updateUI(false);if(!state.created){openCharacterCreator();}else{creatorMode='edit';creatorOpen=false;$('creator-overlay').classList.add('hidden');}toast(`Character slot ${index+1} loaded.`);save(true)}
+  function inventoryDialog(){
+    if(!state.created)return toast('Create or select an adventurer first.');ensureInventory();
+    const rows=state.inventory.map((item,i)=>`<div class="inventory-item"><div><b>${item.name}</b><small>${item.type.toUpperCase()} · ${item.rarity||'Common'} · ${item.description||''}</small></div><span>${item.equipped?'EQUIPPED':`×${item.quantity||1}`}</span>${item.type==='weapon'||item.type==='armour'?`<button class="btn small" data-equip="${i}">${item.equipped?'EQUIPPED':'EQUIP'}</button>`:''}</div>`).join('');
+    openModal(`<div class="eyebrow">ADVENTURER PACK</div><h2>${state.name} · Inventory</h2><p>Your class starter kit is stored here. Equip a weapon or armour piece; equipment is saved with this character slot.</p><div class="inventory-list">${rows||'<p>Your pack is empty.</p>'}</div><div class="recipe-preview"><b>Equipped</b><small>Weapon: ${state.equipment.weapon||'None'} · Armour: ${state.equipment.armour||'None'}</small></div><div class="actions"><button class="btn primary" id="inventory-close">CLOSE PACK</button></div>`);
+    $('inventory-close').onclick=closeModal;document.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>{const item=state.inventory[Number(b.dataset.equip)];if(!item)return;state.inventory.forEach(v=>{if(v.type===item.type)v.equipped=false});item.equipped=true;state.equipment[item.type]=item.name;save();inventoryDialog();toast(`${item.name} equipped.`)});
+  }
+  function showMainMenu(){
+    keys={};$('main-menu').classList.remove('hidden');$('main-menu-slot').textContent=state.created?`Selected: ${state.name} · ${state.class} · Level ${state.level}`:`Selected slot ${activeSlot+1} · No character yet`;
+  }
+  function playSelectedCharacter(){
+    $('main-menu').classList.add('hidden');
+    if(!state.created){openCharacterCreator();return;}
+    creatorOpen=false;$('creator-overlay').classList.add('hidden');if(rendererReady){createZone(state.zone||'hub');makePlayer();mountRendererInCreator(false);updateCamera(0);}updateUI(false);toast(`Welcome back, ${state.name}.`);
+  }
+  function customizeFromMenu(){
+    const slots=readSlots();const choices=slots.map((slot,i)=>`<button class="choice slot-choice ${i===activeSlot?'selected':''}" data-custom-slot="${i}"><b>SLOT ${i+1} · ${slot?.name||'EMPTY'}</b><small>${slot?.created?`${slot.data.race||'Human'} · ${slot.data.class||'Mage'} · Level ${slot.data.level||1}`:'Create a new character in this slot'}</small></button>`).join('');
+    openModal(`<div class="eyebrow">CHARACTER SELECT</div><h2>Choose a character to customize</h2><p>Each slot has independent progress and autosaves. Choose a saved character to edit its appearance, class and talents, or start a new character in an empty slot.</p><div class="slot-grid">${choices}</div><div class="actions"><button class="btn" id="customize-cancel">CANCEL</button></div>`);
+    $('customize-cancel').onclick=closeModal;document.querySelectorAll('[data-custom-slot]').forEach(b=>b.onclick=()=>{const index=Number(b.dataset.customSlot);if(state.created)save(true);activeSlot=index;localStorage.setItem(ACTIVE_SLOT_KEY,String(index));const slot=readSlots()[index];state=slot?.data?slot.data:freshState();restorePlayer(state);ensureInventory();closeModal();$('main-menu').classList.add('hidden');creatorMode=state.created?'edit':'new';openCharacterCreator();});
+  }
   function showCodexDialog(query=''){
     if(!runeCodex){openModal(`<div class="eyebrow">CODEX OF ALL KNOWLEDGE</div><h2>Loading the rune alphabet…</h2><p>The 504-rune codex is being read. Check that rune-codex.json is alongside the game files.</p><div class="actions"><button class="btn" id="codex-retry">RETRY</button><button class="btn primary" id="codex-close">CLOSE</button></div>`);$('codex-retry').onclick=()=>{loadRuneCodex().then(()=>showCodexDialog(''))};$('codex-close').onclick=closeModal;return;}
     const family=$('codex-family')?.value||'All';const q=(query||$('codex-search')?.value||'').toLowerCase();const list=runeCodex.runes.filter(r=>(family==='All'||r.fam===family)&&(!q||`${r.name} ${r.fam} ${r.meaning} ${r.rule}`.toLowerCase().includes(q)));
@@ -1017,7 +1072,7 @@ try { THREE = await import('three'); } catch (error) { console.warn('Three.js co
     openModal(`<div class="eyebrow">WORLD ATLAS · NINE DESTINATIONS</div><h2>Roads beyond the Crossroads</h2><p>Five settlements, three frontier regions and the Hollow Archive. Follow the roads between populated maps; each destination has its own landmarks, characters, enemies and stories.</p><div class="atlas-map"><svg viewBox="0 0 800 330" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="atlas-grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(202,183,139,.14)" stroke-width="1"/></pattern></defs><rect width="800" height="330" fill="url(#atlas-grid)"/>${lines}<path d="M 70 250 C 180 190 200 275 310 220 S 520 95 690 215" fill="none" stroke="rgba(115,179,150,.16)" stroke-width="24"/><path d="M 75 55 C 210 110 300 70 405 115 S 630 255 735 295" fill="none" stroke="rgba(216,173,109,.12)" stroke-width="20"/></svg><div class="atlas-map-nodes">${nodes}</div><div class="atlas-caption">CROSSROADS FRONTIER · SCHEMATIC TRAVEL MAP</div></div><div class="world-map-grid">${cards}</div><div class="actions"><button class="btn" id="close-map">CLOSE ATLAS</button></div>`);$('close-map').onclick=closeModal;document.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>{const id=b.dataset.zone;if(!(state.unlockedPlaces||[]).includes(id)&&!WORLD_PLACES[id].unlocked)return toast('That destination is still locked. Check the field journal.');closeModal();player.x=0;player.z=4;if(rendererReady){createZone(id);playerGroup.position.set(player.x,0,player.z);updateCamera(0);}toast(`Travelled to ${WORLD_PLACES[id].name}.`);save();});
   }
   function talentsDialog(){const choices=Object.entries(state.talents||{}).map(([n,r])=>`<div class="recipe-preview"><b>${n}</b><small>${r} · Creation selection</small></div>`).join('');openModal(`<div class="eyebrow">TALENTS & PROGRESSION</div><h2>${state.rank} path</h2><p>Your creation build used ${state.talentPoints||0} / 100 talent points. The original MVP uses five talents at creation: Mana Pool, Cast Speed, Proficiency, Learning Speed and Elemental Affinity.</p>${choices}<div class="recipe-preview"><b>Progression</b><small>Level ${state.level} / 25 Mortal · ${state.points} banked level points · ${state.talentNodes} tree nodes allocated. Ascension opens at the level wall and its required shard/trial.</small></div><div class="actions"><button class="btn primary" id="close-talents">CLOSE</button></div>`);$('close-talents').onclick=closeModal}
-  function helpDialog(){openModal(`<div class="eyebrow">FIELD GUIDE</div><h2>Controls</h2><p><b>WASD</b> move · <b>J</b> weapon art · <b>Q</b> cast spell · <b>E</b> interact · <b>F</b> Spellforge · <b>R</b> Battle Aura · <b>Shift</b> dash. Open <b>Armory</b> to equip Sword, Bow or Staff, choose Vigor/Edge/Burst, bind a spell to gear and use Support effects or Hex.</p><p>Drag the 3D scene to orbit the camera. Use the mouse wheel to zoom. World Map opens cities, frontier regions and the Archive as story gates unlock. Journal tracks main, side and secret missions; Codex browses all 504 runes, 500 Creation recipes and 25 sealed Destruction spells. Four timed events rotate every 10 minutes of active play and each lasts 3 minutes. Slots stores five adventurers with a 25-second local autosave.</p><div class="actions"><button class="btn primary" id="close-help">GOT IT</button></div>`);$('close-help').onclick=closeModal}
+  function helpDialog(){openModal(`<div class="eyebrow">FIELD GUIDE</div><h2>Controls</h2><p><b>WASD</b> move · <b>J</b> weapon art · <b>Q</b> cast spell · <b>E</b> interact · <b>F</b> Spellforge · <b>R</b> Battle Aura · <b>Shift</b> dash. Open <b>Armory</b> to equip Sword, Bow or Staff, choose Vigor/Edge/Burst, bind a spell to gear and use Support effects or Hex.</p><p>Drag the 3D scene to orbit the camera. Use the mouse wheel or + / − controls to zoom; press Space to jump. World Map opens cities, frontier regions and the Archive as story gates unlock. Journal tracks main, side and secret missions; Codex browses all 504 runes, 500 Creation recipes and 25 sealed Destruction spells. Four timed events rotate every 10 minutes of active play and each lasts 3 minutes. Slots stores up to three adventurers with a 25-second local autosave.</p><div class="actions"><button class="btn primary" id="close-help">GOT IT</button></div>`);$('close-help').onclick=closeModal}
   function openCharacterCreator(){
     creatorMode=state.created?'edit':'new';
     if(!creatorInitialized)initializeCreator();
@@ -1045,14 +1100,14 @@ try { THREE = await import('three'); } catch (error) { console.warn('Three.js co
   }
 
   function onPointerDown(e){if(!rendererReady)return;if(e.button!==0&&e.button!==2)return;pointer={x:e.clientX,y:e.clientY};dragging=true;renderer.domElement.setPointerCapture?.(e.pointerId)}
-  function onPointerMove(e){if(!rendererReady||!dragging||!pointer)return;const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;pointer={x:e.clientX,y:e.clientY};cameraYaw-=dx*.006;cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.003,-.05,.72)}
+  function onPointerMove(e){if(!rendererReady||!dragging||!pointer)return;const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;pointer={x:e.clientX,y:e.clientY};cameraYaw-=dx*.006;cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.003,-.12,.92)}
   function onPointerUp(){dragging=false;pointer=null}
-  function onWheel(e){if(!rendererReady)return;e.preventDefault();cameraDistance=THREE.MathUtils.clamp(cameraDistance+e.deltaY*.012,7,18)}
+  function onWheel(e){if(!rendererReady)return;e.preventDefault();cameraDistance=THREE.MathUtils.clamp(cameraDistance+e.deltaY*.014,4.8,24)}
   function keyDown(e){const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=true;if(e.repeat)return;if(k==='j')action();if(k==='q')castSpell();if(k==='e')interact();if(k==='f')showForge();if(k==='r')toggleAura();if(k==='shift')dash();if(k==='escape')closeModal()}
   function keyUp(e){keys[e.key.toLowerCase()]=false}
   function bind(){
     window.addEventListener('keydown',keyDown);window.addEventListener('keyup',keyUp);
-    $('help-btn').onclick=helpDialog;$('reset-btn').onclick=resetGame;$('customize-btn').onclick=openCharacterCreator;$('talents-btn').onclick=talentsDialog;$('zones-btn').onclick=showZoneMap;$('forge-btn').onclick=showForge;$('slots-btn').onclick=characterSlotsDialog;$('quests-btn').onclick=questJournalDialog;$('codex-btn').onclick=()=>showCodexDialog('');$('armory-btn').onclick=openArmoryDialog;
+    $('inventory-btn').onclick=inventoryDialog;$('zoom-in-btn').onclick=()=>{cameraDistance=Math.max(4.8,cameraDistance-1.5)};$('zoom-out-btn').onclick=()=>{cameraDistance=Math.min(24,cameraDistance+1.5)};$('menu-btn').onclick=showMainMenu;$('menu-play').onclick=playSelectedCharacter;$('menu-customize').onclick=customizeFromMenu;$('menu-slots').onclick=customizeFromMenu;$('help-btn').onclick=helpDialog;$('reset-btn').onclick=resetGame;$('customize-btn').onclick=openCharacterCreator;$('talents-btn').onclick=talentsDialog;$('zones-btn').onclick=showZoneMap;$('forge-btn').onclick=showForge;$('slots-btn').onclick=characterSlotsDialog;$('quests-btn').onclick=questJournalDialog;$('codex-btn').onclick=()=>showCodexDialog('');$('armory-btn').onclick=openArmoryDialog;
     $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
     $('creator-form').addEventListener('keydown',e=>{if(e.key===' '&&e.target.tagName==='INPUT')e.stopPropagation()});
   }
@@ -1081,7 +1136,7 @@ try { THREE = await import('three'); } catch (error) { console.warn('Three.js co
     else{creatorOpen=true;}
     const preview=document.querySelector('.preview-window');if(preview&&!preview.querySelector('.webgl-error'))preview.insertAdjacentHTML('afterbegin','<div class="webgl-error"><b>3D character preview is waiting for graphics access.</b><span>All character options remain available. Check internet access for Three.js and browser hardware acceleration to render the live scene.</span></div>');
   }
-  bind();updateUI(false);startAutosave();loadRuneCodex();if(rendererReady)frame();
+  bind();updateUI(false);startAutosave();loadRuneCodex();showMainMenu();if(rendererReady)frame();
 
 })();
 // Character creation: display the class's ten documented specializations, locked until Awakened.

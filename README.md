@@ -20,7 +20,9 @@ Then open `http://localhost:8000` in Chrome, Edge or Opera. You need an internet
 - `E` — speak to nearby NPCs, investigate secrets and read Archive memories
 - `F` — open the Spellforge
 - `R` — toggle the selected Battle Aura (Vigor, Edge or Burst)
-- `Shift` — dash
+- `Shift` — sprint / dash
+- `Space` — jump
+- Mouse wheel or on-screen `+ / −` — camera zoom
 - Drag the 3D scene — orbit the camera; mouse wheel — zoom
 
 Use the top bar for Character, Slots, Journal, Codex and Armory. Speak to **Ilyra Voss** at the Crossroads to begin the main story. The main route is: accept the first lesson → inscribe a Tier 1 spell → defeat three creatures → defeat the Cinder Matron in Ashen Ruins → enter the Hollow Archive → read its three memory plinths → face the Hollow Warden.
@@ -70,3 +72,7 @@ There are **five local character slots**. Each slot autosaves every **25 seconds
 ## Implementation notes
 
 The world, characters, enemies, buildings, landmarks, spell projectiles, telegraph rings and impact particles are generated as stylized low-poly geometry. Idle, movement, enemy telegraph, attack, floating-object and spell-effect animations are procedural. This is a playable prototype and visual foundation, not a finished AAA world with imported skeletal character rigs, voice acting, multiplayer or a seamless continent.
+
+## Latest interface and movement update
+
+The main menu now routes into the selected character slot, character customization, or slot selection. Inventory is stored per character and includes class-specific starter weapons, armour and supplies. Movement now uses acceleration and friction, stamina-aware sprinting, gravity and jumping; the orbit camera has a wider zoom range with on-screen zoom controls. The world remains a stylized low-poly 3D prototype designed to run on integrated graphics, not a photorealistic AAA-scale production.

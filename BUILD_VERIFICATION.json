@@ -12,6 +12,13 @@
     "main quest chain, side quests, hidden investigations",
     "4 rotating timed events"
   ],
-  "save_system": "5 local character slots; autosave every 25 seconds and on page unload",
-  "browser_e2e": "not run in this environment; local browser navigation was blocked by the execution sandbox"
+  "save_system": "3 local character slots; autosave every 25 seconds and on page unload",
+  "browser_e2e": "not run; JavaScript syntax and static asset checks run after this update",
+  "new_features": [
+    "Main menu: Play, Customize, Character Slots",
+    "Per-character inventory with class-specific starter kits",
+    "Acceleration/friction movement, sprint stamina, jump gravity",
+    "Expanded orbit-camera zoom with on-screen controls",
+    "Footstep dust and landing/jump particle effects"
+  ]
 }

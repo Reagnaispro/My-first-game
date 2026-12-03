@@ -21,7 +21,7 @@
   <div id="app">
     <header class="topbar">
       <a class="brand" href="#" aria-label="First Light home"><span class="brand-mark">✧</span><span><b>FIRST LIGHT</b><small>AN ELEMENTAL ENERGY RPG</small></span></a>
-      <div class="top-actions"><span id="save-state">LOCAL SAVE</span><button id="customize-btn" class="world-chip top-customize" type="button">CHARACTER</button><button id="slots-btn" class="world-chip" type="button">SLOTS</button><button id="quests-btn" class="world-chip" type="button">JOURNAL</button><button id="codex-btn" class="world-chip" type="button">CODEX</button><button id="armory-btn" class="world-chip" type="button">ARMORY</button><button id="help-btn" class="icon-btn" title="Controls">?</button><button id="reset-btn" class="icon-btn" title="New character">↻</button></div>
+      <div class="top-actions"><span id="save-state">LOCAL SAVE</span><button id="menu-btn" class="world-chip" type="button">MENU</button><button id="customize-btn" class="world-chip top-customize" type="button">CHARACTER</button><button id="inventory-btn" class="world-chip" type="button">INVENTORY</button><button id="slots-btn" class="world-chip" type="button">SLOTS</button><button id="quests-btn" class="world-chip" type="button">JOURNAL</button><button id="codex-btn" class="world-chip" type="button">CODEX</button><button id="armory-btn" class="world-chip" type="button">ARMORY</button><button id="help-btn" class="icon-btn" title="Controls">?</button><button id="reset-btn" class="icon-btn" title="New character">↻</button></div>
     </header>
 
     <main class="game-layout">
@@ -29,12 +29,12 @@
         <div class="scene-wrap" id="scene-wrap">
           <div id="world-canvas" aria-label="3D game world"></div>
           <div class="scene-vignette"></div>
-          <div class="scene-topline"><div class="zone-label"><i></i><span id="zone-name">THE CROSSROADS</span><small id="zone-subtitle">A quiet place between wild energies</small></div><div class="world-actions"><button class="world-chip" id="zones-btn">WORLD MAP</button><button class="world-chip" id="forge-btn">SPELLFORGE</button></div></div>
+          <div class="scene-topline"><div class="zone-label"><i></i><span id="zone-name">THE CROSSROADS</span><small id="zone-subtitle">A quiet place between wild energies</small></div><div class="world-actions"><button class="world-chip" id="zones-btn">WORLD MAP</button><button class="world-chip" id="forge-btn">SPELLFORGE</button><button class="world-chip zoom-control" id="zoom-out-btn" aria-label="Zoom out">−</button><button class="world-chip zoom-control" id="zoom-in-btn" aria-label="Zoom in">+</button></div></div>
           <div class="toast" id="toast"></div><div class="event-banner" id="event-banner">WORLD EVENT</div>
           <div class="interact-hint" id="interact-hint">WASD to move · drag to orbit the camera</div>
           <div class="world-bottom"><span>✦ <b id="world-loc">THE CROSSROADS</b></span><span id="world-target">Explore the hub</span></div>
         </div>
-        <div class="controls-strip"><span><kbd>WASD</kbd> Move</span><span><kbd>J</kbd> Action</span><span><kbd>Q</kbd> Spell</span><span><kbd>E</kbd> Interact</span><span><kbd>F</kbd> Spellforge</span><span><kbd>R</kbd> Aura</span><span><kbd>SHIFT</kbd> Dash</span><span><kbd>DRAG</kbd> Orbit camera</span></div>
+        <div class="controls-strip"><span><kbd>WASD</kbd> Move</span><span><kbd>J</kbd> Action</span><span><kbd>Q</kbd> Spell</span><span><kbd>E</kbd> Interact</span><span><kbd>F</kbd> Spellforge</span><span><kbd>R</kbd> Aura</span><span><kbd>SHIFT</kbd> Dash</span><span><kbd>DRAG</kbd> Orbit camera</span><span><kbd>WHEEL</kbd> Zoom</span><span><kbd>SPACE</kbd> Jump</span></div>
       </section>
 
       <aside class="sidebar">
@@ -63,6 +63,10 @@
       </aside>
     </main>
   </div>
+
+  <section class="main-menu" id="main-menu" aria-label="Main menu">
+    <div class="main-menu-panel"><div class="menu-sigil">✧</div><div class="eyebrow">AN ELEMENTAL ENERGY RPG</div><h1>FIRST LIGHT</h1><p class="menu-subtitle">The world is shaped by the currents you command.</p><div class="menu-slot" id="main-menu-slot">Choose your adventurer</div><div class="main-menu-actions"><button class="btn primary menu-action" id="menu-play">PLAY <span>→</span></button><button class="btn menu-action" id="menu-customize">CUSTOMIZE</button><button class="btn menu-action" id="menu-slots">CHARACTER SLOTS</button></div><div class="menu-foot">EXPLORE · DISCOVER · SHAPE THE ELEMENTS</div></div>
+  </section>
 
   <section class="creator-overlay" id="creator-overlay" aria-label="Character creation">
     <div class="creator-shell">
